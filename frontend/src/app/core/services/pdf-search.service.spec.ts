@@ -41,9 +41,16 @@ describe('PdfSearchService', () => {
     expect(req.request.method).toBe('GET');
     req.flush({ results: [makeResult()] });
 
-    const results = await promise;
+    const { results, failedSources } = await promise;
     expect(results).toHaveLength(1);
     expect(results[0].id).toBe('r-1');
+    expect(failedSources).toEqual([]);
+  });
+
+  it('search() riporta le fonti che non hanno risposto', async () => {
+    const promise = firstValueFrom(service.search('query'));
+    httpMock.expectOne((r) => r.url === apiUrl).flush({ results: [makeResult()], failedSources: ['wikimedia'] });
+    expect((await promise).failedSources).toEqual(['wikimedia']);
   });
 
   it('search() toggles isLoading while the request is in flight', async () => {
