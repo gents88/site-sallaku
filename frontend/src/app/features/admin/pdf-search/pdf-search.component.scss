@@ -443,6 +443,12 @@ $error-clr:     #f87171;
   color: var(--text-secondary, #8b949e);
 }
 
+.download-bar {
+  width: min(240px, 70%); height: 6px; border-radius: 100px; overflow: hidden;
+  background: var(--bg-tertiary, rgba(128, 128, 128, 0.25));
+  span { display: block; height: 100%; background: $accent; transition: width 0.2s ease; }
+}
+
 // ── PREVIEW MODAL ─────────────────────────────────────────────────────────────
 .modal-backdrop {
   position: fixed; inset: 0; z-index: 1000;

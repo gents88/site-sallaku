@@ -1,6 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable, map, finalize, catchError, throwError } from 'rxjs';
+import { HttpClient, HttpEventType, HttpResponse } from '@angular/common/http';
+import { Observable, map, filter, tap, finalize, catchError, throwError } from 'rxjs';
 import { environment } from '@env/environment';
 
 export type PdfSource = 'internet_archive' | 'gutenberg' | 'arxiv' | 'pmc' | 'zenodo' | 'wikimedia';
@@ -35,6 +35,8 @@ export class PdfSearchService {
   private readonly http = inject(HttpClient);
 
   readonly isLoading = signal<boolean>(false);
+  /** Avanzamento del download del PDF in corso, da 0 a 100; null se la dimensione non è nota (o nessun download). */
+  readonly downloadProgress = signal<number | null>(null);
 
   search(query: string): Observable<PdfSearchOutcome> {
     this.isLoading.set(true);
@@ -58,6 +60,16 @@ export class PdfSearchService {
     const url = result.source === 'gutenberg'
       ? result.pdfUrl
       : `${this.api}/proxy?url=${encodeURIComponent(result.pdfUrl)}`;
-    return this.http.get(url, { responseType: 'blob' });
+    this.downloadProgress.set(null);
+    return this.http.get(url, { responseType: 'blob', observe: 'events', reportProgress: true }).pipe(
+      tap((event) => {
+        if (event.type === HttpEventType.DownloadProgress && event.total) {
+          this.downloadProgress.set(Math.min(100, Math.round((event.loaded / event.total) * 100)));
+        }
+      }),
+      filter((event): event is HttpResponse<Blob> => event.type === HttpEventType.Response),
+      map((event) => event.body as Blob),
+      finalize(() => this.downloadProgress.set(null)),
+    );
   }
 }
