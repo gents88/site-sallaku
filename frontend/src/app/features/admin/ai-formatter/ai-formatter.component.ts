@@ -39,6 +39,7 @@ import { LabToolInfoComponent } from '../../../shared/components/lab-tool-info/l
 import { LabInfoService } from '../../../shared/components/lab-tool-info/lab-info.service';
 import { apiErrorText } from '../../../shared/utils/api-error';
 import { copyText as copyTextToClipboard } from '../../../shared/utils/copy-text';
+import { sanitizeHtml } from '../../../shared/utils/sanitize-html';
 
 type ViewMode = 'formatted' | 'raw';
 
@@ -158,7 +159,7 @@ export class AiFormatterComponent implements OnInit {
   readonly renderedHtml = computed<SafeHtml>(() => {
     const r = this.result();
     if (!r) return '';
-    return this.sanitizer.bypassSecurityTrustHtml(this.markdownToHtml(r.formatted));
+    return this.sanitizer.bypassSecurityTrustHtml(sanitizeHtml(this.markdownToHtml(r.formatted)));
   });
 
   readonly docTypes: Array<{ value: DocType; labelKey: string; icon: string }> = [
