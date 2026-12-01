@@ -38,7 +38,7 @@ describe('PdfSearchComponent', () => {
   const originalMatchMedia = window.matchMedia;
 
   function configure(): void {
-    searchMock = vi.fn().mockReturnValue(of([]));
+    searchMock = vi.fn().mockReturnValue(of({ results: [], failedSources: [] }));
     downloadBlobMock = vi.fn();
     libraryMock = {
       refresh: vi.fn().mockResolvedValue([]),
@@ -356,6 +356,35 @@ describe('PdfSearchComponent', () => {
       expect(blob.size).toBe(4);
     });
 
+    it('riusa il PDF già scaricato dal lettore invece di scaricarlo di nuovo', async () => {
+      configure();
+      const fixture = TestBed.createComponent(PdfSearchComponent);
+      fixture.detectChanges();
+      const result = makeResult({ id: 'ia-x' });
+      (fixture.componentInstance as unknown as { loadedBlob: { id: string; blob: Blob } }).loadedBlob =
+        { id: 'ia-x', blob: new Blob([new Uint8Array(7)], { type: 'application/pdf' }) };
+
+      fixture.componentInstance.saveToLibrary(result);
+      await flush();
+
+      expect(downloadBlobMock).not.toHaveBeenCalled();
+      expect(libraryMock.add.mock.calls[0][1].size).toBe(7);
+    });
+
+    it('per un altro risultato scarica comunque il file', async () => {
+      configure();
+      downloadBlobMock.mockReturnValue(of(new Blob([new Uint8Array(2)], { type: 'application/pdf' })));
+      const fixture = TestBed.createComponent(PdfSearchComponent);
+      fixture.detectChanges();
+      (fixture.componentInstance as unknown as { loadedBlob: { id: string; blob: Blob } }).loadedBlob =
+        { id: 'altro', blob: new Blob(['x']) };
+
+      fixture.componentInstance.saveToLibrary(makeResult({ id: 'ia-x' }));
+      await flush();
+
+      expect(downloadBlobMock).toHaveBeenCalledTimes(1);
+    });
+
     it('indicizza subito il testo, così il documento è cercabile senza altri passaggi', async () => {
       configure();
       downloadBlobMock.mockReturnValue(of(new Blob([new Uint8Array(4)], { type: 'application/pdf' })));
@@ -456,13 +485,128 @@ describe('PdfSearchComponent', () => {
 
     it('una query ripetuta usa la cache e non richiama il servizio', () => {
       configure();
-      searchMock.mockReturnValue(of([makeResult({ id: 'x', title: 'Xxx' })]));
+      searchMock.mockReturnValue(of({ results: [makeResult({ id: 'x', title: 'Xxx' })], failedSources: [] }));
       const component = TestBed.createComponent(PdfSearchComponent).componentInstance;
       component.query.set('alice');
       component.search();
       component.search();
       expect(searchMock).toHaveBeenCalledTimes(1);
       expect(component.results()).toHaveLength(1);
+    });
+
+    it('con fonti mancanti le riporta e non salva la ricerca in cache', () => {
+      configure();
+      searchMock.mockReturnValue(of({ results: [makeResult({ id: 'x', title: 'Xxx' })], failedSources: ['wikimedia', 'arxiv'] }));
+      const component = TestBed.createComponent(PdfSearchComponent).componentInstance;
+      component.query.set('alice');
+      component.search();
+      expect(component.failedSources()).toEqual(['wikimedia', 'arxiv']);
+      expect(component.failedSourceNames()).toBe('Wikimedia Commons, arXiv');
+      component.search();
+      expect(searchMock).toHaveBeenCalledTimes(2);
+    });
+
+    it('una ricerca completa azzera l\'avviso delle fonti mancanti', () => {
+      configure();
+      searchMock.mockReturnValueOnce(of({ results: [makeResult({ id: 'x', title: 'Xxx' })], failedSources: ['pmc'] }));
+      searchMock.mockReturnValueOnce(of({ results: [makeResult({ id: 'y', title: 'Yyy' })], failedSources: [] }));
+      const component = TestBed.createComponent(PdfSearchComponent).componentInstance;
+      component.query.set('uno');
+      component.search();
+      expect(component.failedSources()).toEqual(['pmc']);
+      component.query.set('due');
+      component.search();
+      expect(component.failedSources()).toEqual([]);
+    });
+
+    it('senza risultati propone ricerche alternative, e un clic le lancia', () => {
+      configure();
+      const component = TestBed.createComponent(PdfSearchComponent).componentInstance;
+      component.query.set('il piccolo principe edizione');
+      component.search();
+      expect(component.suggestions()).toEqual(['il piccolo', 'il piccolo principe']);
+
+      component.useSuggestion('il piccolo');
+      expect(component.query()).toBe('il piccolo');
+      expect(searchMock).toHaveBeenLastCalledWith('il piccolo');
+    });
+
+    it('Esc chiude prima il pannello di ricerca e solo poi il lettore', () => {
+      configure();
+      const component = TestBed.createComponent(PdfSearchComponent).componentInstance;
+      component.selected.set(makeResult({ id: 'a' }));
+      component.toggleReaderPanel('search');
+      expect(component.readerPanel()).toBe('search');
+
+      component.onEscape();
+      expect(component.readerPanel()).toBe('none');
+      expect(component.selected()).not.toBeNull();
+
+      component.onEscape();
+      expect(component.selected()).toBeNull();
+    });
+
+    it('le scorciatoie da tastiera sfogliano, zoomano e vanno a prima e ultima pagina', () => {
+      configure();
+      const component = TestBed.createComponent(PdfSearchComponent).componentInstance;
+      component.selected.set(makeResult({ id: 'a', previewable: false }));
+      component.canvasNumPages.set(9);
+      const press = (key: string) => component.onKeydown(new KeyboardEvent('keydown', { key }));
+
+      press('End');
+      expect(component.canvasPageNum()).toBe(9);
+      press('Home');
+      expect(component.canvasPageNum()).toBe(1);
+      press('PageDown');
+      expect(component.canvasPageNum()).toBe(2);
+      press('PageUp');
+      expect(component.canvasPageNum()).toBe(1);
+
+      const before = component.zoomIndex();
+      press('+');
+      expect(component.zoomIndex()).toBe(before + 1);
+      press('0');
+      expect(component.zoomIndex()).toBe(before);
+
+      press('f');
+      expect(component.maximized()).toBe(true);
+      press('f');
+      expect(component.maximized()).toBe(false);
+    });
+
+    it('le scorciatoie non scattano mentre si scrive in un campo o con Ctrl', () => {
+      configure();
+      const component = TestBed.createComponent(PdfSearchComponent).componentInstance;
+      component.selected.set(makeResult({ id: 'a', previewable: false }));
+      component.canvasNumPages.set(9);
+      const input = document.createElement('input');
+      const typed = new KeyboardEvent('keydown', { key: 'End' });
+      Object.defineProperty(typed, 'target', { value: input });
+      component.onKeydown(typed);
+      component.onKeydown(new KeyboardEvent('keydown', { key: 'End', ctrlKey: true }));
+      expect(component.canvasPageNum()).toBe(1);
+    });
+
+    it('la ricerca nel testo passa alla prima pagina trovata e permette di scorrere i risultati', async () => {
+      configure();
+      const component = TestBed.createComponent(PdfSearchComponent).componentInstance;
+      const pages = ['niente', 'il principe', 'altro', 'ancora principe'];
+      (component as unknown as { pdfDoc: unknown }).pdfDoc = {
+        numPages: 4,
+        getPage: async (n: number) => ({ getTextContent: async () => ({ items: [{ str: pages[n - 1] }] }), cleanup: () => undefined }),
+      };
+      component.canvasNumPages.set(4);
+      component.textQuery.set('Principe');
+
+      await component.runTextSearch();
+
+      expect(component.textMatches()).toEqual([2, 4]);
+      expect(component.canvasPageNum()).toBe(2);
+      expect(component.textSearching()).toBe(false);
+      component.stepTextMatch(1);
+      expect(component.canvasPageNum()).toBe(4);
+      component.stepTextMatch(1);
+      expect(component.canvasPageNum()).toBe(2);
     });
 
     it('goToCanvasPage limita il valore al numero di pagine', () => {

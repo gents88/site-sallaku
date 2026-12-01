@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { PdfSearchProvider, PdfSearchResult } from '../interfaces/pdf-search-result.interface';
+import { PdfSearchContext, PdfSearchProvider, PdfSearchResult } from '../interfaces/pdf-search-result.interface';
 
 interface CommonsImageInfo {
   url?: string;
@@ -47,7 +47,7 @@ export class WikimediaProvider implements PdfSearchProvider {
   readonly source = 'wikimedia' as const;
   private readonly logger = new Logger(WikimediaProvider.name);
 
-  async search(query: string, limit: number): Promise<PdfSearchResult[]> {
+  async search(query: string, limit: number, ctx?: PdfSearchContext): Promise<PdfSearchResult[]> {
     const params = new URLSearchParams({
       action: 'query',
       format: 'json',
@@ -68,6 +68,7 @@ export class WikimediaProvider implements PdfSearchProvider {
       });
       if (!res.ok) {
         this.logger.warn(`Wikimedia Commons search ${res.status}`);
+        ctx?.onFailure();
         return [];
       }
       const data = (await res.json()) as CommonsResponse;
@@ -77,6 +78,7 @@ export class WikimediaProvider implements PdfSearchProvider {
       return pages.map((p) => this.toResult(p)).filter((r): r is PdfSearchResult => r !== null);
     } catch (err) {
       this.logger.warn(`Wikimedia Commons search failed: ${(err as Error).message}`);
+      ctx?.onFailure();
       return [];
     }
   }

@@ -17,20 +17,20 @@ function makeResult(source: PdfSearchResult['source'], id: string): PdfSearchRes
 
 describe('PdfSearchService', () => {
   let service: PdfSearchService;
-  let internetArchive: jest.Mocked<Pick<InternetArchiveProvider, 'search'>>;
-  let gutenberg: jest.Mocked<Pick<GutenbergProvider, 'search'>>;
-  let arxiv: jest.Mocked<Pick<ArxivProvider, 'search'>>;
-  let pmc: jest.Mocked<Pick<PmcProvider, 'search'>>;
-  let zenodo: jest.Mocked<Pick<ZenodoProvider, 'search'>>;
-  let wikimedia: jest.Mocked<Pick<WikimediaProvider, 'search'>>;
+  let internetArchive: jest.Mocked<Pick<InternetArchiveProvider, 'search' | 'source'>>;
+  let gutenberg: jest.Mocked<Pick<GutenbergProvider, 'search' | 'source'>>;
+  let arxiv: jest.Mocked<Pick<ArxivProvider, 'search' | 'source'>>;
+  let pmc: jest.Mocked<Pick<PmcProvider, 'search' | 'source'>>;
+  let zenodo: jest.Mocked<Pick<ZenodoProvider, 'search' | 'source'>>;
+  let wikimedia: jest.Mocked<Pick<WikimediaProvider, 'search' | 'source'>>;
 
   beforeEach(() => {
-    internetArchive = { search: jest.fn().mockResolvedValue([]) };
-    gutenberg = { search: jest.fn().mockResolvedValue([]) };
-    arxiv = { search: jest.fn().mockResolvedValue([]) };
-    pmc = { search: jest.fn().mockResolvedValue([]) };
-    zenodo = { search: jest.fn().mockResolvedValue([]) };
-    wikimedia = { search: jest.fn().mockResolvedValue([]) };
+    internetArchive = { source: 'internet_archive', search: jest.fn().mockResolvedValue([]) };
+    gutenberg = { source: 'gutenberg', search: jest.fn().mockResolvedValue([]) };
+    arxiv = { source: 'arxiv', search: jest.fn().mockResolvedValue([]) };
+    pmc = { source: 'pmc', search: jest.fn().mockResolvedValue([]) };
+    zenodo = { source: 'zenodo', search: jest.fn().mockResolvedValue([]) };
+    wikimedia = { source: 'wikimedia', search: jest.fn().mockResolvedValue([]) };
 
     service = new PdfSearchService(
       internetArchive as unknown as InternetArchiveProvider,
@@ -50,7 +50,7 @@ describe('PdfSearchService', () => {
     zenodo.search.mockResolvedValue([makeResult('zenodo', 'zn-1')]);
     wikimedia.search.mockResolvedValue([makeResult('wikimedia', 'wm-1')]);
 
-    const results = await service.search('query');
+    const { results } = await service.search('query');
 
     expect(results.map((r) => r.id).sort()).toEqual(['ax-1', 'gb-1', 'ia-1', 'pmc-1', 'wm-1', 'zn-1']);
   });
@@ -59,7 +59,7 @@ describe('PdfSearchService', () => {
     internetArchive.search.mockResolvedValue([makeResult('internet_archive', 'a'), makeResult('internet_archive', 'b')]);
     gutenberg.search.mockResolvedValue([makeResult('gutenberg', 'c'), makeResult('gutenberg', 'd')]);
 
-    const results = await service.search('query', 3);
+    const { results } = await service.search('query', 3);
 
     expect(results).toHaveLength(3);
   });
@@ -77,7 +77,7 @@ describe('PdfSearchService', () => {
     internetArchive.search.mockRejectedValue(new Error('Internet Archive timed out'));
     gutenberg.search.mockResolvedValue([makeResult('gutenberg', 'gb-1')]);
 
-    const results = await service.search('query');
+    const { results } = await service.search('query');
 
     expect(results).toEqual([makeResult('gutenberg', 'gb-1')]);
   });
@@ -90,7 +90,7 @@ describe('PdfSearchService', () => {
     zenodo.search.mockRejectedValue(new Error('down'));
     wikimedia.search.mockRejectedValue(new Error('down'));
 
-    const results = await service.search('query');
+    const { results } = await service.search('query');
 
     expect(results).toEqual([]);
   });
@@ -100,15 +100,89 @@ describe('PdfSearchService', () => {
       Array.from({ length: 10 }, (_, i) => makeResult(source, `${prefix}-${i}`));
     internetArchive.search.mockResolvedValue(many('internet_archive', 'ia'));
     gutenberg.search.mockResolvedValue(many('gutenberg', 'gb'));
+    arxiv.search.mockResolvedValue(many('arxiv', 'ax'));
     zenodo.search.mockResolvedValue(many('zenodo', 'zn'));
-    wikimedia.search.mockResolvedValue(many('wikimedia', 'wm'));
 
-    const results = await service.search('query', 8);
+    const { results } = await service.search('query', 8);
 
-    // Con una semplice concatenazione Zenodo e Wikimedia non comparirebbero affatto.
+    // Con una semplice concatenazione arXiv e Zenodo non comparirebbero affatto.
     expect(results.map((r) => r.source)).toEqual([
-      'internet_archive', 'gutenberg', 'zenodo', 'wikimedia',
-      'internet_archive', 'gutenberg', 'zenodo', 'wikimedia',
+      'internet_archive', 'gutenberg', 'arxiv', 'zenodo',
+      'internet_archive', 'gutenberg', 'arxiv', 'zenodo',
     ]);
+  });
+
+  describe('qualità, fonti mancanti e cache', () => {
+    it('segna come incerti Wikimedia e le scansioni a bassa risoluzione, non gli altri', async () => {
+      internetArchive.search.mockResolvedValue([
+        { ...makeResult('internet_archive', 'ia-low'), scanPpi: 100 },
+        { ...makeResult('internet_archive', 'ia-hd'), scanPpi: 400 },
+      ]);
+      wikimedia.search.mockResolvedValue([makeResult('wikimedia', 'wm-1')]);
+
+      const { results } = await service.search('query');
+      const byId = Object.fromEntries(results.map((r) => [r.id, r.reliability]));
+
+      expect(byId['ia-low']).toBe('uncertain');
+      expect(byId['wm-1']).toBe('uncertain');
+      expect(byId['ia-hd']).toBeUndefined();
+    });
+
+    it('i risultati incerti scendono di posto ma restano nell\'elenco', async () => {
+      wikimedia.search.mockResolvedValue([makeResult('wikimedia', 'wm-0')]);
+      internetArchive.search.mockResolvedValue(Array.from({ length: 6 }, (_, i) => makeResult('internet_archive', `ia-${i}`)));
+
+      const { results } = await service.search('query', 30);
+      const ids = results.map((r) => r.id);
+
+      expect(ids.indexOf('wm-0')).toBeGreaterThan(ids.indexOf('ia-2'));
+      expect(ids).toContain('wm-0');
+    });
+
+    it('elenca le fonti che hanno dichiarato un errore o sono andate in errore', async () => {
+      arxiv.search.mockImplementation(async (_q, _l, ctx) => { ctx?.onFailure(); return []; });
+      pmc.search.mockRejectedValue(new Error('down'));
+      gutenberg.search.mockResolvedValue([makeResult('gutenberg', 'gb-1')]);
+
+      const out = await service.search('query');
+
+      expect(out.failedSources).toEqual(['arxiv', 'pmc']);
+      expect(out.results.map((r) => r.id)).toEqual(['gb-1']);
+    });
+
+    it('non aspetta oltre il tempo massimo: la fonte lenta risulta mancante, le altre rispondono', async () => {
+      zenodo.search.mockReturnValue(new Promise(() => { /* non risponde mai */ }));
+      gutenberg.search.mockResolvedValue([makeResult('gutenberg', 'gb-1')]);
+
+      const started = Date.now();
+      const out = await service.search('query', 30, 50);
+
+      expect(Date.now() - started).toBeLessThan(1000);
+      expect(out.failedSources).toEqual(['zenodo']);
+      expect(out.results.map((r) => r.id)).toEqual(['gb-1']);
+    });
+
+    it('riusa i risultati completi per la stessa ricerca, anche con maiuscole diverse', async () => {
+      gutenberg.search.mockResolvedValue([makeResult('gutenberg', 'gb-1')]);
+
+      await service.search('Piccolo Principe');
+      await service.search('  piccolo principe ');
+
+      expect(gutenberg.search).toHaveBeenCalledTimes(1);
+    });
+
+    it('non salva in cache una risposta con fonti mancanti né una vuota', async () => {
+      arxiv.search.mockImplementation(async (_q, _l, ctx) => { ctx?.onFailure(); return []; });
+      gutenberg.search.mockResolvedValue([makeResult('gutenberg', 'gb-1')]);
+      await service.search('uno');
+      await service.search('uno');
+      expect(gutenberg.search).toHaveBeenCalledTimes(2);
+
+      gutenberg.search.mockResolvedValue([]);
+      arxiv.search.mockResolvedValue([]);
+      await service.search('due');
+      await service.search('due');
+      expect(gutenberg.search).toHaveBeenCalledTimes(4);
+    });
   });
 });
