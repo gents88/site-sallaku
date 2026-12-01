@@ -21,6 +21,9 @@
     "main_aria": "Navigimi kryesor",
     "bottom_aria": "Navigim i shpejtë"
   },
+  "lang_switcher": {
+    "aria": "Ndrysho gjuhën"
+  },
   "sidebar": {
     "collapse_menu": "Ngushto menynë anësore",
     "expand_menu": "Zgjero menynë anësore",

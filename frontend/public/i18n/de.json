@@ -21,6 +21,9 @@
     "main_aria": "Hauptnavigation",
     "bottom_aria": "Schnellnavigation"
   },
+  "lang_switcher": {
+    "aria": "Sprache ändern"
+  },
   "sidebar": {
     "collapse_menu": "Seitenleiste einklappen",
     "expand_menu": "Seitenleiste ausklappen",
