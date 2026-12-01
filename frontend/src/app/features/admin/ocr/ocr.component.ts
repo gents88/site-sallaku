@@ -17,6 +17,9 @@ import { AnalyticsTrackingService } from '../../../core/services/analytics-track
 import { LabToolInfoComponent } from '../../../shared/components/lab-tool-info/lab-tool-info.component';
 import { LabInfoService } from '../../../shared/components/lab-tool-info/lab-info.service';
 import { apiErrorText } from '../../../shared/utils/api-error';
+import { copyText as copyTextToClipboard } from '../../../shared/utils/copy-text';
+import { downloadBlob } from '../../../shared/utils/download-blob';
+import { formatBytes as formatBytesShared } from '../../../shared/utils/format-bytes';
 
 type Status = 'idle' | 'preparing' | 'recognizing' | 'done' | 'error';
 
@@ -311,21 +314,17 @@ export class OcrComponent implements OnInit {
   }
 
   copy(): void {
-    navigator.clipboard.writeText(this.allText()).then(() => {
+    void copyTextToClipboard(this.allText()).then((ok) => {
+      if (!ok) return; // appunti negati (permessi/contesto non sicuro): nessun falso "Copiato"
       this.copied.set(true);
       setTimeout(() => this.copied.set(false), 2000);
-    }).catch(() => { /* clipboard negata (permessi/contesto non sicuro): nessun falso "Copiato" */ });
+    });
   }
 
   downloadTxt(): void {
     const fs = this.files();
     const name = fs.length === 1 ? fs[0].name.replace(/\.[^.]+$/, '') : 'ocr-result';
-    const url = URL.createObjectURL(new Blob([this.allText()], { type: 'text/plain;charset=utf-8' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${name}.txt`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    downloadBlob(new Blob([this.allText()], { type: 'text/plain;charset=utf-8' }), `${name}.txt`);
   }
 
   isLowConfidence(p: PageText): boolean {
@@ -337,8 +336,7 @@ export class OcrComponent implements OnInit {
   }
 
   formatSize(bytes: number): string {
-    const kb = bytes / 1024;
-    return kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${Math.round(kb)} KB`;
+    return formatBytesShared(bytes);
   }
 
   // ── Internals ──────────────────────────────────────────────────────────

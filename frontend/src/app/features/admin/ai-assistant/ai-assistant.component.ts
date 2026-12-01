@@ -57,6 +57,7 @@ const SUGGESTED_PROMPTS: ReadonlyArray<string> = [
  */
 import { AuthService } from '../../../core/services/auth.service';
 import { ProfilePhotoComponent } from '../../../shared/components/profile-photo/profile-photo.component';
+import { copyText as copyTextToClipboard } from '../../../shared/utils/copy-text';
 @Component({
   selector: 'app-ai-assistant',
   standalone: true,
@@ -603,7 +604,8 @@ export class AiAssistantComponent implements OnInit, OnDestroy, AfterViewChecked
   }
 
   copyMessage(msg: ChatMessage): void {
-    navigator.clipboard.writeText(msg.content).then(() => {
+    void copyTextToClipboard(msg.content).then((ok) => {
+      if (!ok) return;
       this.copiedTimestamp = msg.timestamp;
       this.cdr.markForCheck();
       setTimeout(() => {

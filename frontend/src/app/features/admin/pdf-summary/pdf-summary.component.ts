@@ -26,6 +26,8 @@ import { AskDocumentComponent } from '../../../shared/components/ask-document/as
 import { LabToolInfoComponent } from '../../../shared/components/lab-tool-info/lab-tool-info.component';
 import { LabInfoService } from '../../../shared/components/lab-tool-info/lab-info.service';
 import { apiErrorText } from '../../../shared/utils/api-error';
+import { copyText as copyTextToClipboard } from '../../../shared/utils/copy-text';
+import { formatBytes as formatBytesShared } from '../../../shared/utils/format-bytes';
 
 interface FileSummaryResult {
   title: string;
@@ -209,10 +211,11 @@ export class PdfSummaryComponent implements OnInit {
 
   copyToClipboard(): void {
     const text = this.displayedSummary() || '';
-    navigator.clipboard.writeText(text).then(() => {
+    void copyTextToClipboard(text).then((ok) => {
+      if (!ok) return; // appunti negati: niente falso "Copiato"
       this.justCopied.set(true);
       setTimeout(() => this.justCopied.set(false), 2000);
-    }).catch(() => { /* clipboard negata: niente falso "Copiato" */ });
+    });
   }
 
   saveToAccount(): void {
@@ -321,8 +324,6 @@ export class PdfSummaryComponent implements OnInit {
   }
 
   formatSize(bytes: number): string {
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    return formatBytesShared(bytes);
   }
 }

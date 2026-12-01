@@ -36,6 +36,8 @@ import { AnalyticsTrackingService } from '../../../core/services/analytics-track
 import { LabToolInfoComponent } from '../../../shared/components/lab-tool-info/lab-tool-info.component';
 import { LabInfoService } from '../../../shared/components/lab-tool-info/lab-info.service';
 import { apiErrorText } from '../../../shared/utils/api-error';
+import { copyText as copyTextToClipboard } from '../../../shared/utils/copy-text';
+import { formatBytes as formatBytesShared } from '../../../shared/utils/format-bytes';
 
 type ViewMode = 'carousel' | 'grid';
 
@@ -292,7 +294,8 @@ export class AiPptComponent implements OnInit {
   copySlideContent(): void {
     const slide = this.activeSlide();
     if (!slide) return;
-    navigator.clipboard.writeText(`${slide.title}\n\n${slide.content}`).then(() => {
+    void copyTextToClipboard(`${slide.title}\n\n${slide.content}`).then((ok) => {
+      if (!ok) return;
       this.copied.set(true);
       setTimeout(() => this.copied.set(false), 2000);
     });
@@ -303,9 +306,7 @@ export class AiPptComponent implements OnInit {
   }
 
   private formatBytes(bytes: number): string {
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    return formatBytesShared(bytes);
   }
 
   bulletLines(content: string): string[] {

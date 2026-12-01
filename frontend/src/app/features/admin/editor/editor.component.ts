@@ -14,6 +14,7 @@ import { BreadcrumbComponent, BreadcrumbItem } from '../../../shared/components/
 import { WorkspaceService, WorkspaceItem } from '../../../core/services/workspace.service';
 import { LabToolInfoComponent } from '../../../shared/components/lab-tool-info/lab-tool-info.component';
 import { LabInfoService } from '../../../shared/components/lab-tool-info/lab-info.service';
+import { downloadBlob } from '../../../shared/utils/download-blob';
 
 type ExportFormat = 'pdf' | 'docx' | 'html';
 
@@ -396,11 +397,6 @@ export class EditorComponent implements OnInit, OnDestroy {
   }
 
   private download(blob: Blob, filename: string): void {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadBlob(blob, filename);
   }
 }

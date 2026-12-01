@@ -38,6 +38,7 @@ import { AnalyticsTrackingService } from '../../../core/services/analytics-track
 import { LabToolInfoComponent } from '../../../shared/components/lab-tool-info/lab-tool-info.component';
 import { LabInfoService } from '../../../shared/components/lab-tool-info/lab-info.service';
 import { apiErrorText } from '../../../shared/utils/api-error';
+import { copyText as copyTextToClipboard } from '../../../shared/utils/copy-text';
 
 type ViewMode = 'formatted' | 'raw';
 
@@ -232,7 +233,8 @@ export class AiFormatterComponent implements OnInit {
   copyToClipboard(): void {
     const r = this.result();
     if (!r) return;
-    navigator.clipboard.writeText(r.formatted).then(() => {
+    void copyTextToClipboard(r.formatted).then((ok) => {
+      if (!ok) return;
       this.copied.set(true);
       setTimeout(() => this.copied.set(false), 2000);
     });
