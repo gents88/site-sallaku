@@ -21,9 +21,20 @@ export interface PdfSearchResult {
    * through IA's own scanning pipeline — the field simply isn't recorded.
    */
   scanPpi: number | null;
+  /**
+   * Quanto ci si può fidare che il file si apra e si legga bene. 'uncertain' = fonte senza copertina né numero di
+   * pagine (Wikimedia Commons) o scansione a bassa risoluzione: il frontend mostra "Anteprima non garantita" e il
+   * risultato viene dopo gli altri. Assente = nessun motivo di dubbio.
+   */
+  reliability?: 'uncertain';
+}
+
+/** Canale con cui una fonte dice "non ho potuto rispondere" (errore o tempo scaduto) senza lanciare eccezioni. */
+export interface PdfSearchContext {
+  onFailure(): void;
 }
 
 export interface PdfSearchProvider {
   readonly source: PdfSource;
-  search(query: string, limit: number): Promise<PdfSearchResult[]>;
+  search(query: string, limit: number, ctx?: PdfSearchContext): Promise<PdfSearchResult[]>;
 }
