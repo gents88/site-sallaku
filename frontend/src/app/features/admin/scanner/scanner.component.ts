@@ -18,6 +18,7 @@ import { LabInfoService } from '../../../shared/components/lab-tool-info/lab-inf
 import { apiErrorText } from '../../../shared/utils/api-error';
 import { copyText as copyTextToClipboard } from '../../../shared/utils/copy-text';
 import { downloadBlob } from '../../../shared/utils/download-blob';
+import { inputValue } from '../../../shared/utils/dom-event';
 
 type Filter = 'none' | 'grayscale' | 'bw' | 'enhance';
 
@@ -62,6 +63,8 @@ const CROP_KEY_STEP_FINE = 4;
   styleUrls: ['./scanner.component.scss'],
 })
 export class ScannerComponent implements OnInit, OnDestroy {
+  protected asFilter(event: Event): Filter { return inputValue(event) as Filter; }
+  protected readonly val = inputValue;
   private readonly conv = inject(ConversionService);
   private readonly ocr = inject(OcrService);
   private readonly seo = inject(SeoService);

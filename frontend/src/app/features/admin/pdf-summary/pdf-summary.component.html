@@ -26,10 +26,10 @@
             <span class="workspace-banner-filename">{{ workspaceItem()!.filename }}</span>
           </div>
           <div class="workspace-banner-actions">
-            <button class="workspace-btn primary" (click)="useWorkspaceFile()">
+            <button type="button" class="workspace-btn primary" (click)="useWorkspaceFile()">
               {{ 'pdf_summary.workspace_banner_use' | translate }}
             </button>
-            <button class="workspace-btn" (click)="dismissWorkspaceBanner()">
+            <button type="button" class="workspace-btn" (click)="dismissWorkspaceBanner()">
               {{ 'pdf_summary.workspace_banner_dismiss' | translate }}
             </button>
           </div>
@@ -64,7 +64,7 @@
               <strong>{{ selectedFile()!.name }}</strong>
               <span class="file-size">{{ formatSize(selectedFile()!.size) }}</span>
             </div>
-            <button class="remove-btn" (click)="removeFile($event)" [attr.aria-label]="'pdf_summary.remove_file' | translate">✕</button>
+            <button type="button" class="remove-btn" (click)="removeFile($event)" [attr.aria-label]="'pdf_summary.remove_file' | translate">✕</button>
           </div>
         }
       </div>
@@ -78,14 +78,14 @@
       @if (selectedFile()) {
         <div class="mode-tabs">
           @for (m of outputModes; track m.id) {
-            <button class="mode-tab" [class.active]="outputMode() === m.id" (click)="outputMode.set(m.id)">
+            <button type="button" class="mode-tab" [class.active]="outputMode() === m.id" (click)="outputMode.set(m.id)">
               {{ m.icon }} {{ m.labelKey | translate }}
             </button>
           }
         </div>
         <app-ai-quota />
       <app-offline-tool-hint />
-        <button class="summarize-btn" [disabled]="loading() || !network.online()" (click)="summarize()">
+        <button type="button" class="summarize-btn" [disabled]="loading() || !network.online()" (click)="summarize()">
           @if (loading()) {
             <span class="spinner"></span> {{ 'pdf_summary.btn_analysing' | translate }}
           } @else {
@@ -158,18 +158,18 @@
           }
 
           <div class="result-actions">
-            <button class="action-btn" (click)="copyToClipboard()" [class.copied]="justCopied()">
+            <button type="button" class="action-btn" (click)="copyToClipboard()" [class.copied]="justCopied()">
               {{ justCopied() ? ('pdf_summary.btn_copied' | translate) : ('pdf_summary.btn_copy' | translate) }}
             </button>
-            <button class="action-btn" (click)="downloadSummary()">⬇️ {{ 'pdf_summary.btn_download' | translate }}</button>
-            <button class="action-btn" (click)="sendToWorkspace()" [class.copied]="justSent()">
+            <button type="button" class="action-btn" (click)="downloadSummary()">⬇️ {{ 'pdf_summary.btn_download' | translate }}</button>
+            <button type="button" class="action-btn" (click)="sendToWorkspace()" [class.copied]="justSent()">
               @if (justSent()) {
                 {{ 'pdf_summary.btn_sent' | translate }}
               } @else {
                 🔗 {{ 'pdf_summary.btn_send_workspace' | translate }}
               }
             </button>
-            <button class="action-btn" [disabled]="saving()" (click)="saveToAccount()" [class.copied]="justSaved()">
+            <button type="button" class="action-btn" [disabled]="saving()" (click)="saveToAccount()" [class.copied]="justSaved()">
               @if (saving()) {
                 💾 {{ 'saved_results.saving_cta' | translate }}
               } @else if (justSaved()) {
@@ -178,10 +178,10 @@
                 💾 {{ 'saved_results.save_cta_short' | translate }}
               }
             </button>
-            <button class="action-btn" (click)="summarize()" [disabled]="loading() || !network.online()">
+            <button type="button" class="action-btn" (click)="summarize()" [disabled]="loading() || !network.online()">
               🔄 {{ 'pdf_summary.btn_regenerate' | translate }}
             </button>
-            <button class="action-btn danger" (click)="reset()">✕ {{ 'pdf_summary.btn_new_file' | translate }}</button>
+            <button type="button" class="action-btn danger" (click)="reset()">✕ {{ 'pdf_summary.btn_new_file' | translate }}</button>
           </div>
           @if (saveError()) {
             <div class="error-box">⚠️ {{ saveError() }}</div>

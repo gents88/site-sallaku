@@ -19,6 +19,7 @@ import { findPagesWithText, isDoubleTap, loadLastPage, loadOutlineEntries, Outli
 import { LibraryService } from '../../../core/services/library.service';
 import { LabToolInfoComponent } from '../../../shared/components/lab-tool-info/lab-tool-info.component';
 import { LabInfoService } from '../../../shared/components/lab-tool-info/lab-info.service';
+import { inputValue } from '../../../shared/utils/dom-event';
 
 const MOBILE_QUERY = '(max-width: 640px)';
 /** Quante pagine bianche iniziali il lettore salta da solo all'apertura. */
@@ -80,6 +81,7 @@ function normalizeTitle(title: string): string {
   styleUrls: ['./pdf-search.component.scss'],
 })
 export class PdfSearchComponent implements OnInit, OnDestroy {
+  protected readonly val = inputValue;
   private readonly service = inject(PdfSearchService);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly seo = inject(SeoService);

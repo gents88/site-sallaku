@@ -13,6 +13,7 @@ import { LabInfoService } from '../../../shared/components/lab-tool-info/lab-inf
 import { WorkspaceService } from '../../../core/services/workspace.service';
 import { AnalyticsTrackingService } from '../../../core/services/analytics-tracking.service';
 import { downloadBlob } from '../../../shared/utils/download-blob';
+import { inputValue, inputChecked } from '../../../shared/utils/dom-event';
 import {
   EcLevel, QR_TYPES, QrType, WifiSecurity, buildPayload, isValidHex, modulesToSvg, pngSizeFor, scanWarning,
 } from './qr-code.utils';
@@ -36,6 +37,8 @@ const PNG_SIZES = [512, 1024, 2048, 4096] as const;
   styleUrls: ['./qr-code.component.scss'],
 })
 export class QrCodeComponent implements OnInit, OnDestroy {
+  protected readonly val = inputValue;
+  protected readonly isChecked = inputChecked;
   private readonly seo = inject(SeoService);
   private readonly labInfo = inject(LabInfoService);
   private readonly langService = inject(LanguageService);

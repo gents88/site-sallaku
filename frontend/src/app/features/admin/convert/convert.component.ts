@@ -17,6 +17,7 @@ import { LabToolInfoComponent } from '../../../shared/components/lab-tool-info/l
 import { LabInfoService } from '../../../shared/components/lab-tool-info/lab-info.service';
 import { labIntent } from '../../../core/navigation/lab-intents';
 import { downloadBlob } from '../../../shared/utils/download-blob';
+import { inputValue } from '../../../shared/utils/dom-event';
 
 type Step = 'preview' | 'convert';
 type Kind = 'pdf' | 'image' | 'text' | 'base64' | 'unknown';
@@ -44,6 +45,7 @@ const GROUP_META: Record<string, { icon: string; nameKey: string; descKey: strin
   styleUrls: ['./convert.component.scss'],
 })
 export class ConvertComponent implements OnInit, OnDestroy {
+  protected readonly val = inputValue;
   private readonly svc = inject(ConversionService);
   private readonly san = inject(DomSanitizer);
   private readonly t   = inject(TranslateService);

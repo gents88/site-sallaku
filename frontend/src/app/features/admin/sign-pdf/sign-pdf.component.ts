@@ -15,6 +15,7 @@ import { LabToolInfoComponent } from '../../../shared/components/lab-tool-info/l
 import { LabInfoService } from '../../../shared/components/lab-tool-info/lab-info.service';
 import { AnalyticsTrackingService } from '../../../core/services/analytics-tracking.service';
 import { downloadBlob } from '../../../shared/utils/download-blob';
+import { inputValue, inputChecked } from '../../../shared/utils/dom-event';
 import {
   FieldKind, PlacedField, clamp01, clampField, exportSignedPdf, formatToday, whiteToTransparent,
 } from './sign-pdf.utils';
@@ -62,6 +63,8 @@ interface DragState {
   styleUrls: ['./sign-pdf.component.scss'],
 })
 export class SignPdfComponent implements OnInit, OnDestroy {
+  protected readonly val = inputValue;
+  protected readonly isChecked = inputChecked;
   private readonly pdfjs = inject(PdfjsService);
   private readonly seo = inject(SeoService);
   private readonly labInfo = inject(LabInfoService);

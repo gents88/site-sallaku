@@ -518,7 +518,7 @@
         <p class="text-muted">{{ 'admin.logout_desc' | translate }}</p>
       </div>
 
-      <button mat-stroked-button color="warn" class="logout-btn" [disabled]="logoutLoading" (click)="logout()">
+      <button type="button" mat-stroked-button color="warn" class="logout-btn" [disabled]="logoutLoading" (click)="logout()">
         <mat-icon [class.spin]="logoutLoading">{{ logoutLoading ? 'sync' : 'logout' }}</mat-icon>
         {{ logoutLoading ? ('common.loading' | translate) : ('admin.logout' | translate) }}
       </button>

@@ -15,6 +15,7 @@ import { WorkspaceService, WorkspaceItem } from '../../../core/services/workspac
 import { LabToolInfoComponent } from '../../../shared/components/lab-tool-info/lab-tool-info.component';
 import { LabInfoService } from '../../../shared/components/lab-tool-info/lab-info.service';
 import { downloadBlob } from '../../../shared/utils/download-blob';
+import { inputValue } from '../../../shared/utils/dom-event';
 
 type ExportFormat = 'pdf' | 'docx' | 'html';
 
@@ -70,6 +71,13 @@ const TOOLBAR: ToolBtn[][] = [
   styleUrls: ['./editor.component.scss'],
 })
 export class EditorComponent implements OnInit, OnDestroy {
+  /** Menu «Stile»: applica il blocco scelto e torna alla voce vuota. */
+  onBlockSelect(event: Event): void {
+    const select = event.target as HTMLSelectElement;
+    this.block(select.value);
+    select.value = '';
+  }
+  protected readonly val = inputValue;
   private readonly conv = inject(ConversionService);
   private readonly seo = inject(SeoService);
   private readonly labInfo = inject(LabInfoService);

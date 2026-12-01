@@ -20,6 +20,7 @@ import { apiErrorText } from '../../../shared/utils/api-error';
 import { copyText as copyTextToClipboard } from '../../../shared/utils/copy-text';
 import { downloadBlob } from '../../../shared/utils/download-blob';
 import { formatBytes as formatBytesShared } from '../../../shared/utils/format-bytes';
+import { inputValue } from '../../../shared/utils/dom-event';
 
 type Status = 'idle' | 'preparing' | 'recognizing' | 'done' | 'error';
 
@@ -68,6 +69,7 @@ const UI_TO_OCR_LANG: Record<string, string> = {
   styleUrls: ['./ocr.component.scss'],
 })
 export class OcrComponent implements OnInit {
+  protected readonly val = inputValue;
   private readonly svc = inject(OcrService);
   private readonly pdfjs = inject(PdfjsService);
   private readonly seo = inject(SeoService);
