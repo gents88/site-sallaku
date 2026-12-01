@@ -298,10 +298,53 @@
               [attr.aria-label]="(maximized() ? 'pdf_search.preview_restore' : 'pdf_search.preview_maximize') | translate"
               [title]="(maximized() ? 'pdf_search.preview_restore' : 'pdf_search.preview_maximize') | translate">{{ maximized() ? '⤡' : '⤢' }}</button>
           }
+          @if (useCanvasViewer() && canvasNumPages() > 0) {
+            <button type="button" class="preview-tool" (click)="toggleReaderPanel('search')" [attr.aria-pressed]="readerPanel() === 'search'"
+              [attr.aria-label]="'pdf_search.reader_search' | translate" [title]="'pdf_search.reader_search' | translate">🔍</button>
+            @if (outline().length > 0) {
+              <button type="button" class="preview-tool" (click)="toggleReaderPanel('outline')" [attr.aria-pressed]="readerPanel() === 'outline'"
+                [attr.aria-label]="'pdf_search.reader_outline' | translate" [title]="'pdf_search.reader_outline' | translate">☰</button>
+            }
+          }
           <button #previewCloseBtn type="button" class="preview-close" (click)="closePreview()" [attr.aria-label]="'pdf_search.preview_close' | translate">✕</button>
         </div>
 
         <div class="preview-body" [class.preview-body--compact]="useCanvasViewer() && canvasViewerFailed()">
+          @if (readerPanel() === 'search') {
+            <div class="reader-panel" role="search">
+              <form class="reader-search-row" (submit)="$event.preventDefault(); runTextSearch()">
+                <input type="search" #readerSearchInput [value]="textQuery()" (input)="textQuery.set($any($event.target).value)"
+                  [placeholder]="'pdf_search.reader_search_placeholder' | translate" [attr.aria-label]="'pdf_search.reader_search' | translate" autocomplete="off" />
+                <button type="submit" class="reader-btn" [attr.aria-label]="'pdf_search.reader_search' | translate">🔍</button>
+                <button type="button" class="reader-btn" (click)="stepTextMatch(-1)" [disabled]="textMatches().length < 2" [attr.aria-label]="'pdf_search.reader_prev_match' | translate">↑</button>
+                <button type="button" class="reader-btn" (click)="stepTextMatch(1)" [disabled]="textMatches().length < 2" [attr.aria-label]="'pdf_search.reader_next_match' | translate">↓</button>
+                <button type="button" class="reader-btn" (click)="closeReaderPanel()" [attr.aria-label]="'pdf_search.reader_panel_close' | translate">✕</button>
+              </form>
+              <p class="reader-status" aria-live="polite">
+                @if (textSearching()) { {{ 'pdf_search.reader_search_running' | translate }} @if (textMatches().length > 0) { · }}
+                @if (textMatches().length > 0) {
+                  {{ 'pdf_search.reader_search_count' | translate: { current: textMatchIndex() + 1, total: textMatches().length, page: textMatches()[textMatchIndex()] } }}
+                } @else if (textSearchDone()) {
+                  {{ 'pdf_search.reader_search_none' | translate }}
+                }
+              </p>
+            </div>
+          }
+          @if (readerPanel() === 'outline') {
+            <div class="reader-panel reader-outline" role="dialog" [attr.aria-label]="'pdf_search.reader_outline' | translate">
+              <div class="reader-search-row">
+                <strong>{{ 'pdf_search.reader_outline' | translate }}</strong>
+                <button type="button" class="reader-btn" (click)="closeReaderPanel()" [attr.aria-label]="'pdf_search.reader_panel_close' | translate">✕</button>
+              </div>
+              <ul>
+                @for (entry of outline(); track $index) {
+                  <li><button type="button" [style.padding-left.px]="12 + entry.depth * 16" (click)="goToOutlineEntry(entry)">
+                    <span class="entry-title">{{ entry.title }}</span><span class="entry-page">{{ 'pdf_search.reader_page_short' | translate: { n: entry.page } }}</span>
+                  </button></li>
+                }
+              </ul>
+            </div>
+          }
           @if (useCanvasViewer()) {
             @if (canvasViewerLoading()) {
               <div class="preview-loading" aria-live="polite">
@@ -330,7 +373,7 @@
                   <p>{{ 'pdf_search.preview_blank' | translate }}</p>
                 </div>
               }
-              <div class="canvas-page-wrap" (touchstart)="onSwipeStart($event)" (touchend)="onSwipeEnd($event)" [class.is-rendering]="canvasPageRendering()" [class.is-zoomed]="zoomIndex() > 1">
+              <div class="canvas-page-wrap" (touchstart)="onSwipeStart($event)" (touchmove)="onPinchMove($event)" (touchend)="onSwipeEnd($event)" [class.is-rendering]="canvasPageRendering()" [class.is-zoomed]="zoomIndex() > 1">
                 <img [src]="src" [alt]="sel.title + ' — ' + canvasPageNum()" [style.width.%]="zoomPercent()" decoding="async" />
                 @if (canvasPageRendering()) { <span class="spinner canvas-page-spinner" aria-hidden="true"></span> }
               </div>

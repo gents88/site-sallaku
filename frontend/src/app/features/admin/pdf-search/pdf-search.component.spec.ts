@@ -531,6 +531,84 @@ describe('PdfSearchComponent', () => {
       expect(searchMock).toHaveBeenLastCalledWith('il piccolo');
     });
 
+    it('Esc chiude prima il pannello di ricerca e solo poi il lettore', () => {
+      configure();
+      const component = TestBed.createComponent(PdfSearchComponent).componentInstance;
+      component.selected.set(makeResult({ id: 'a' }));
+      component.toggleReaderPanel('search');
+      expect(component.readerPanel()).toBe('search');
+
+      component.onEscape();
+      expect(component.readerPanel()).toBe('none');
+      expect(component.selected()).not.toBeNull();
+
+      component.onEscape();
+      expect(component.selected()).toBeNull();
+    });
+
+    it('le scorciatoie da tastiera sfogliano, zoomano e vanno a prima e ultima pagina', () => {
+      configure();
+      const component = TestBed.createComponent(PdfSearchComponent).componentInstance;
+      component.selected.set(makeResult({ id: 'a', previewable: false }));
+      component.canvasNumPages.set(9);
+      const press = (key: string) => component.onKeydown(new KeyboardEvent('keydown', { key }));
+
+      press('End');
+      expect(component.canvasPageNum()).toBe(9);
+      press('Home');
+      expect(component.canvasPageNum()).toBe(1);
+      press('PageDown');
+      expect(component.canvasPageNum()).toBe(2);
+      press('PageUp');
+      expect(component.canvasPageNum()).toBe(1);
+
+      const before = component.zoomIndex();
+      press('+');
+      expect(component.zoomIndex()).toBe(before + 1);
+      press('0');
+      expect(component.zoomIndex()).toBe(before);
+
+      press('f');
+      expect(component.maximized()).toBe(true);
+      press('f');
+      expect(component.maximized()).toBe(false);
+    });
+
+    it('le scorciatoie non scattano mentre si scrive in un campo o con Ctrl', () => {
+      configure();
+      const component = TestBed.createComponent(PdfSearchComponent).componentInstance;
+      component.selected.set(makeResult({ id: 'a', previewable: false }));
+      component.canvasNumPages.set(9);
+      const input = document.createElement('input');
+      const typed = new KeyboardEvent('keydown', { key: 'End' });
+      Object.defineProperty(typed, 'target', { value: input });
+      component.onKeydown(typed);
+      component.onKeydown(new KeyboardEvent('keydown', { key: 'End', ctrlKey: true }));
+      expect(component.canvasPageNum()).toBe(1);
+    });
+
+    it('la ricerca nel testo passa alla prima pagina trovata e permette di scorrere i risultati', async () => {
+      configure();
+      const component = TestBed.createComponent(PdfSearchComponent).componentInstance;
+      const pages = ['niente', 'il principe', 'altro', 'ancora principe'];
+      (component as unknown as { pdfDoc: unknown }).pdfDoc = {
+        numPages: 4,
+        getPage: async (n: number) => ({ getTextContent: async () => ({ items: [{ str: pages[n - 1] }] }), cleanup: () => undefined }),
+      };
+      component.canvasNumPages.set(4);
+      component.textQuery.set('Principe');
+
+      await component.runTextSearch();
+
+      expect(component.textMatches()).toEqual([2, 4]);
+      expect(component.canvasPageNum()).toBe(2);
+      expect(component.textSearching()).toBe(false);
+      component.stepTextMatch(1);
+      expect(component.canvasPageNum()).toBe(4);
+      component.stepTextMatch(1);
+      expect(component.canvasPageNum()).toBe(2);
+    });
+
     it('goToCanvasPage limita il valore al numero di pagine', () => {
       configure();
       const component = TestBed.createComponent(PdfSearchComponent).componentInstance;

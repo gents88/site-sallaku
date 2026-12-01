@@ -516,6 +516,50 @@ $error-clr:     #f87171;
 
 .preview-header-info { min-width: 0; flex: 1; }
 
+.preview-tool {
+  flex-shrink: 0; width: 28px; height: 28px; border-radius: 8px; margin-right: 6px;
+  background: transparent; border: 1px solid var(--border-color, #30363d);
+  color: var(--text-secondary, #8b949e); cursor: pointer; font-size: 14px; line-height: 1;
+  &:hover, &[aria-pressed='true'] { border-color: $accent; color: var(--text-primary, #e6edf3); }
+}
+
+.reader-panel {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 4;
+  background: var(--bg-secondary, #161b22); border-bottom: 1px solid var(--border-color, #30363d);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  padding: 8px;
+}
+.reader-search-row {
+  display: flex; align-items: center; gap: 6px;
+  input {
+    flex: 1; min-width: 0; height: 36px; padding: 0 10px; border-radius: 8px; font: inherit; font-size: 16px; // 16px: niente zoom automatico su iOS
+    background: var(--bg-tertiary, rgba(128, 128, 128, 0.12)); border: 1px solid var(--border-color, rgba(128, 128, 128, 0.45));
+    color: var(--text-primary, #e6edf3);
+    &:focus-visible { outline: 2px solid $accent; outline-offset: 1px; }
+  }
+  strong { flex: 1; font-size: 14px; }
+}
+.reader-btn {
+  flex-shrink: 0; width: 36px; height: 36px; border-radius: 8px; cursor: pointer; font-size: 15px; line-height: 1;
+  background: var(--bg-tertiary, rgba(128, 128, 128, 0.12)); border: 1px solid var(--border-color, rgba(128, 128, 128, 0.45));
+  color: var(--text-primary, #e6edf3);
+  &:disabled { opacity: 0.35; cursor: not-allowed; }
+  &:focus-visible { outline: 2px solid $accent; outline-offset: 1px; }
+}
+.reader-status { margin: 6px 2px 0; font-size: 12px; min-height: 16px; color: var(--text-secondary, #8b949e); }
+.reader-outline {
+  max-height: 70%; display: flex; flex-direction: column;
+  ul { list-style: none; margin: 8px 0 0; padding: 0; overflow-y: auto; }
+  li button {
+    display: flex; width: 100%; gap: 10px; justify-content: space-between; align-items: center; text-align: left;
+    min-height: 40px; padding-right: 12px; background: transparent; border: 0; border-radius: 8px; cursor: pointer;
+    font: inherit; font-size: 14px; color: var(--text-primary, #e6edf3);
+    &:hover, &:focus-visible { background: var(--bg-tertiary, rgba(128, 128, 128, 0.15)); }
+    .entry-title { flex: 1; min-width: 0; }
+    .entry-page { flex-shrink: 0; font-size: 12px; color: var(--text-secondary, #8b949e); font-variant-numeric: tabular-nums; }
+  }
+}
+
 .preview-max {
   flex-shrink: 0; width: 28px; height: 28px; border-radius: 8px;
   background: transparent; border: 1px solid var(--border-color, #30363d);
@@ -577,7 +621,7 @@ $error-clr:     #f87171;
   // pagina sbordava sotto e copriva la barra pagine/zoom.
   position: absolute; inset: 0;
   // Lo scroll verticale resta al browser; lo swipe orizzontale lo gestiamo noi (cambio pagina).
-  touch-action: pan-y pinch-zoom;
+  touch-action: pan-x pan-y; // niente pizzica del browser: lo gestiamo noi, a livelli di zoom nitidi
   img { max-width: none; flex: 0 0 auto; height: auto; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4); transition: opacity 0.15s; }
   &.is-rendering img { opacity: 0.55; }
 }
@@ -827,7 +871,7 @@ $error-clr:     #f87171;
     // L'icona resta piccola: è l'area di tocco a crescere, senza spostare il resto della scheda.
     &::after { content: ''; position: absolute; inset: -9px; }
   }
-  .preview-close, .preview-max,
+  .preview-close, .preview-max, .preview-tool, .reader-btn,
   .canvas-page-nav button, .canvas-page-nav .zoom-group button { width: 44px; height: 44px; }
   .canvas-page-nav .page-jump input { height: 44px; }
   .preview-actions .btn-download { height: 44px; min-height: 44px; }
@@ -838,3 +882,6 @@ $error-clr:     #f87171;
   .canvas-page-nav button { flex-shrink: 0; }
   .canvas-page-nav .page-jump input { width: 38px; }
 }
+
+// Sfondo della pagina più scuro nel tema scuro (il grigio fisso accecava).
+:host-context([data-theme='dark']) .canvas-page-wrap { background: #1f2328; }
