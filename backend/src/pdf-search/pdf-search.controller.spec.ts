@@ -93,7 +93,7 @@ describe('PdfSearchController', () => {
     });
 
     it('resolves a relative pdfUrl (Gutenberg) to an absolute URL using the request host', async () => {
-      service.search.mockResolvedValue([makeResult({ source: 'gutenberg', pdfUrl: '/api/v1/pdf-search/gutenberg/42' })]);
+      service.search.mockResolvedValue({ results: [makeResult({ source: 'gutenberg', pdfUrl: '/api/v1/pdf-search/gutenberg/42' })], failedSources: [] });
 
       const { results } = await controller.search('piccolo principe', req);
 
@@ -105,7 +105,7 @@ describe('PdfSearchController', () => {
       process.env.NODE_ENV = 'production';
       try {
         config.get.mockReturnValue('https://gentsallaku.it/api/v1');
-        service.search.mockResolvedValue([makeResult({ source: 'gutenberg', pdfUrl: '/api/v1/pdf-search/gutenberg/42' })]);
+        service.search.mockResolvedValue({ results: [makeResult({ source: 'gutenberg', pdfUrl: '/api/v1/pdf-search/gutenberg/42' })], failedSources: [] });
         const forged = { protocol: 'https', get: () => 'evil.example' } as unknown as Request;
 
         const { results } = await controller.search('piccolo principe', forged);
@@ -116,8 +116,16 @@ describe('PdfSearchController', () => {
       }
     });
 
+    it('passa al client le fonti che non hanno risposto', async () => {
+      service.search.mockResolvedValue({ results: [makeResult({})], failedSources: ['wikimedia', 'arxiv'] });
+
+      const body = await controller.search('piccolo principe', req);
+
+      expect(body.failedSources).toEqual(['wikimedia', 'arxiv']);
+    });
+
     it('leaves an already-absolute pdfUrl (Internet Archive) untouched', async () => {
-      service.search.mockResolvedValue([makeResult({ pdfUrl: 'https://archive.org/download/x/x.pdf' })]);
+      service.search.mockResolvedValue({ results: [makeResult({ pdfUrl: 'https://archive.org/download/x/x.pdf' })], failedSources: [] });
 
       const { results } = await controller.search('piccolo principe', req);
 
