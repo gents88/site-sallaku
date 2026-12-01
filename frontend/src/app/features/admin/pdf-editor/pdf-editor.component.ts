@@ -11,6 +11,7 @@ import { WorkspaceService, WorkspaceItem } from '../../../core/services/workspac
 import { SampleFileButtonComponent } from '../../../shared/components/sample-file-button/sample-file-button.component';
 import { LabToolInfoComponent } from '../../../shared/components/lab-tool-info/lab-tool-info.component';
 import { LabInfoService } from '../../../shared/components/lab-tool-info/lab-info.service';
+import { downloadBlob } from '../../../shared/utils/download-blob';
 
 /** Quanti passi di annulla si ricordano: bastano per un errore di click, senza tenere in memoria snapshot all'infinito. */
 const MAX_UNDO = 30;
@@ -313,12 +314,7 @@ export class PdfEditorComponent implements OnInit {
 
       const bytes = await out.save();
       const blob = new Blob([bytes as BlobPart], { type: 'application/pdf' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = this.outputName();
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      downloadBlob(blob, this.outputName());
       this.lastExportBlob = blob;
       this.lastExportName = this.outputName();
       this.exportReady.set(true);

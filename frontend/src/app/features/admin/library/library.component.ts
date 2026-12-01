@@ -18,6 +18,7 @@ import {
   LibraryService, LibraryDoc, LibrarySearchHit, HIGHLIGHT_OPEN, HIGHLIGHT_CLOSE,
 } from '../../../core/services/library.service';
 import { LibraryChatService, AskCitation } from '../../../core/services/library-chat.service';
+import { formatBytes as formatBytesShared } from '../../../shared/utils/format-bytes';
 
 interface ToolAction {
   id: string;
@@ -552,9 +553,7 @@ export class LibraryComponent implements OnInit {
   // ── Utility ────────────────────────────────────────────────────────
 
   formatSize(bytes: number): string {
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    return formatBytesShared(bytes);
   }
 
   private safeFilename(title: string): string {

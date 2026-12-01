@@ -16,6 +16,7 @@ import {
 import { LabToolInfoComponent } from '../../../shared/components/lab-tool-info/lab-tool-info.component';
 import { LabInfoService } from '../../../shared/components/lab-tool-info/lab-info.service';
 import { labIntent } from '../../../core/navigation/lab-intents';
+import { downloadBlob } from '../../../shared/utils/download-blob';
 
 type Step = 'preview' | 'convert';
 type Kind = 'pdf' | 'image' | 'text' | 'base64' | 'unknown';
@@ -607,14 +608,7 @@ export class ConvertComponent implements OnInit, OnDestroy {
     const n = baseName ?? (this.file()?.name.replace(/\.[^.]+$/, '') || 'converted-file');
     const filename = `${n}.${e}`;
     this.lastResult.set({ blob: b, filename, mime: b.type || '' });
-    const u = URL.createObjectURL(b);
-    const a = document.createElement('a');
-    a.href = u;
-    a.download = filename;
-    a.click();
-    // Revoca differita: su Safari/iOS il download parte in modo asincrono e un
-    // revoke immediato lo annulla (file vuoto o "impossibile scaricare").
-    setTimeout(() => URL.revokeObjectURL(u), 4000);
+    downloadBlob(b, filename);
   }
 
   private clean(): void {

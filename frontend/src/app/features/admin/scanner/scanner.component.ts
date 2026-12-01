@@ -16,6 +16,8 @@ import { RequestProgressComponent } from '../../../shared/components/request-pro
 import { LabToolInfoComponent } from '../../../shared/components/lab-tool-info/lab-tool-info.component';
 import { LabInfoService } from '../../../shared/components/lab-tool-info/lab-info.service';
 import { apiErrorText } from '../../../shared/utils/api-error';
+import { copyText as copyTextToClipboard } from '../../../shared/utils/copy-text';
+import { downloadBlob } from '../../../shared/utils/download-blob';
 
 type Filter = 'none' | 'grayscale' | 'bw' | 'enhance';
 
@@ -490,7 +492,8 @@ export class ScannerComponent implements OnInit, OnDestroy {
 
   copyOcrText(): void {
     const text = this.ocrResult()?.text ?? '';
-    navigator.clipboard.writeText(text).then(() => {
+    void copyTextToClipboard(text).then((ok) => {
+      if (!ok) return;
       this.ocrCopied.set(true);
       setTimeout(() => this.ocrCopied.set(false), 2000);
     });
@@ -498,12 +501,7 @@ export class ScannerComponent implements OnInit, OnDestroy {
 
   downloadOcrTxt(): void {
     const text = this.ocrResult()?.text ?? '';
-    const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `scan-${new Date().toISOString().slice(0, 10)}.txt`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    downloadBlob(new Blob([text], { type: 'text/plain;charset=utf-8' }), `scan-${new Date().toISOString().slice(0, 10)}.txt`);
   }
 
   private resetOcrState(): void {

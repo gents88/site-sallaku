@@ -12,6 +12,7 @@ import { LabToolInfoComponent } from '../../../shared/components/lab-tool-info/l
 import { LabInfoService } from '../../../shared/components/lab-tool-info/lab-info.service';
 import { WorkspaceService } from '../../../core/services/workspace.service';
 import { AnalyticsTrackingService } from '../../../core/services/analytics-tracking.service';
+import { downloadBlob } from '../../../shared/utils/download-blob';
 import {
   EcLevel, QR_TYPES, QrType, WifiSecurity, buildPayload, isValidHex, modulesToSvg, pngSizeFor, scanWarning,
 } from './qr-code.utils';
@@ -235,12 +236,6 @@ export class QrCodeComponent implements OnInit, OnDestroy {
 
   private save(blob: Blob, name: string): void {
     if (!isPlatformBrowser(this.platformId)) return;
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = name;
-    a.click();
-    // Revoca differita: Safari/iOS avvia il download in modo asincrono.
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    downloadBlob(blob, name);
   }
 }

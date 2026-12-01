@@ -158,8 +158,8 @@ describe('LibraryComponent', () => {
       const component = await create();
 
       expect(component.formatSize(512)).toBe('512 B');
-      expect(component.formatSize(2048)).toBe('2 KB');
-      expect(component.formatSize(3 * 1024 * 1024)).toBe('3.0 MB');
+      expect(component.formatSize(2048)).toBe('2.0 KB');
+      expect(component.formatSize(3 * 1024 * 1024)).toBe('3.00 MB');
     });
   });
 
