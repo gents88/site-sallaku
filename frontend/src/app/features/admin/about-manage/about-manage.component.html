@@ -4,7 +4,7 @@
       <a routerLink="/dashboard" class="back-link"><mat-icon>arrow_back</mat-icon> {{ 'admin.dashboard' | translate }}</a>
       <h1>{{ 'about_manage.title' | translate }}</h1>
     </div>
-    <button mat-raised-button color="primary" [disabled]="saving" (click)="save()">
+    <button type="button" mat-raised-button color="primary" [disabled]="saving" (click)="save()">
       @if (saving) { <mat-icon class="spin">sync</mat-icon> } @else { <mat-icon>save</mat-icon> }
       {{ (saving ? 'about_manage.saving' : 'common.save') | translate }}
     </button>
@@ -47,7 +47,7 @@
           <mat-chip-grid #skillGrid>
             @for (skill of skills; track skill) {
               <mat-chip [removable]="true" (removed)="removeSkill(skill)">
-                {{ skill }}<button matChipRemove><mat-icon>cancel</mat-icon></button>
+                {{ skill }}<button type="button" matChipRemove><mat-icon>cancel</mat-icon></button>
               </mat-chip>
             }
           </mat-chip-grid>

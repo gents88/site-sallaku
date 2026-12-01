@@ -11,7 +11,7 @@
       <span class="empty-icon">🔒</span>
       <h3>{{ 'saved_results.login_required_title' | translate }}</h3>
       <p>{{ 'saved_results.login_required_body' | translate }}</p>
-      <button class="btn-primary" (click)="authModal.openLogin()">
+      <button type="button" class="btn-primary" (click)="authModal.openLogin()">
         {{ 'saved_results.login_button' | translate }}
       </button>
     </div>
@@ -29,13 +29,13 @@
     <ul class="results-list">
       @for (item of items(); track item.id) {
         <li class="result-item" [class.expanded]="expandedId() === item.id">
-          <button class="result-summary" (click)="toggle(item)">
+          <button type="button" class="result-summary" (click)="toggle(item)">
             <span class="result-icon">{{ toolIcon[item.toolType] }}</span>
             <span class="result-info">
               <span class="result-title">{{ item.title }}</span>
               <span class="result-meta">{{ formatDate(item.createdAt) }}</span>
             </span>
-            <button class="btn-icon-danger" (click)="remove(item, $event)" [title]="'saved_results.delete' | translate">
+            <button type="button" class="btn-icon-danger" (click)="remove(item, $event)" [title]="'saved_results.delete' | translate">
               🗑️
             </button>
             <span class="result-chevron">{{ expandedId() === item.id ? '▲' : '▼' }}</span>
@@ -47,7 +47,7 @@
                 <p class="detail-loading">{{ 'common.loading' | translate }}</p>
               } @else if (expandedDetail()) {
                 @if (hasPdf(expandedDetail())) {
-                  <button class="btn-ghost" (click)="downloadPdf(expandedDetail()!, $event)">
+                  <button type="button" class="btn-ghost" (click)="downloadPdf(expandedDetail()!, $event)">
                     📥 PDF
                   </button>
                 }
@@ -81,7 +81,7 @@
               autocomplete="current-password"
               aria-describedby="delete-password-hint"
               [value]="deletePassword()"
-              (input)="deletePassword.set($any($event.target).value)"
+              (input)="deletePassword.set(val($event))"
             />
             <small id="delete-password-hint" class="delete-hint">{{ 'account.password_hint' | translate }}</small>
           }

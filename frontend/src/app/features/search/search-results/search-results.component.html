@@ -3,10 +3,10 @@
   <h1 class="page-title">{{ 'search.results_for' | translate }} "{{ query }}"</h1>
 
   <div class="search-filters">
-    <button class="badge" [class.active]="!activeType" (click)="setType(null)">{{ 'search.filters.all' | translate }}</button>
-    <button class="badge" [class.active]="activeType === 'post'" (click)="setType('post')">{{ 'search.filters.post' | translate }}</button>
-    <button class="badge" [class.active]="activeType === 'project'" (click)="setType('project')">{{ 'search.filters.project' | translate }}</button>
-    <button class="badge" [class.active]="activeType === 'page'" (click)="setType('page')">{{ 'search.filters.page' | translate }}</button>
+    <button type="button" class="badge" [class.active]="!activeType" (click)="setType(null)">{{ 'search.filters.all' | translate }}</button>
+    <button type="button" class="badge" [class.active]="activeType === 'post'" (click)="setType('post')">{{ 'search.filters.post' | translate }}</button>
+    <button type="button" class="badge" [class.active]="activeType === 'project'" (click)="setType('project')">{{ 'search.filters.project' | translate }}</button>
+    <button type="button" class="badge" [class.active]="activeType === 'page'" (click)="setType('page')">{{ 'search.filters.page' | translate }}</button>
   </div>
 
   @if (loading) {
@@ -71,11 +71,11 @@
 
     @if (activeType !== 'page' && totalPages > 1) {
       <div class="pagination">
-        <button class="btn btn-outline btn-sm" [disabled]="page <= 1" (click)="goToPage(page - 1)">
+        <button type="button" class="btn btn-outline btn-sm" [disabled]="page <= 1" (click)="goToPage(page - 1)">
           <mat-icon>chevron_left</mat-icon>
         </button>
         <span class="pagination__label">{{ page }} / {{ totalPages }}</span>
-        <button class="btn btn-outline btn-sm" [disabled]="page >= totalPages" (click)="goToPage(page + 1)">
+        <button type="button" class="btn btn-outline btn-sm" [disabled]="page >= totalPages" (click)="goToPage(page + 1)">
           <mat-icon>chevron_right</mat-icon>
         </button>
       </div>

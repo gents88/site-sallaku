@@ -12,6 +12,7 @@ import { LabToolInfoComponent } from '../../../shared/components/lab-tool-info/l
 import { LabInfoService } from '../../../shared/components/lab-tool-info/lab-info.service';
 import { AnalyticsTrackingService } from '../../../core/services/analytics-tracking.service';
 import { downloadBlob } from '../../../shared/utils/download-blob';
+import { inputValue } from '../../../shared/utils/dom-event';
 import {
   FORMATS, MAX_FILES, MAX_FILE_BYTES, MAX_PIXELS, OutFormat, SIZE_PRESETS, buildZip, computeTargetSize, formatBytes,
   isHeicFile, isImageFile, outputName, savedPercent,
@@ -45,6 +46,7 @@ interface Queued {
   styleUrls: ['./image-tools.component.scss'],
 })
 export class ImageToolsComponent implements OnInit, OnDestroy {
+  protected readonly val = inputValue;
   private readonly seo = inject(SeoService);
   private readonly labInfo = inject(LabInfoService);
   private readonly langService = inject(LanguageService);

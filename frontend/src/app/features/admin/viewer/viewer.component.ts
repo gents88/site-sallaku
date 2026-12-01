@@ -20,6 +20,7 @@ import {
 } from './viewer-annotations';
 import { LabToolInfoComponent } from '../../../shared/components/lab-tool-info/lab-tool-info.component';
 import { LabInfoService } from '../../../shared/components/lab-tool-info/lab-info.service';
+import { inputValue } from '../../../shared/utils/dom-event';
 
 interface SearchMatch { page: number; }
 
@@ -37,6 +38,7 @@ const MAX_POSITIONS = 50;
   styleUrls: ['./viewer.component.scss'],
 })
 export class ViewerComponent implements OnInit, OnDestroy {
+  protected readonly val = inputValue;
   private readonly pdfjs = inject(PdfjsService);
   private readonly seo = inject(SeoService);
   private readonly labInfo = inject(LabInfoService);

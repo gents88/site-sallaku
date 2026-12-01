@@ -12,6 +12,7 @@ import { SampleFileButtonComponent } from '../../../shared/components/sample-fil
 import { LabToolInfoComponent } from '../../../shared/components/lab-tool-info/lab-tool-info.component';
 import { LabInfoService } from '../../../shared/components/lab-tool-info/lab-info.service';
 import { downloadBlob } from '../../../shared/utils/download-blob';
+import { inputValue } from '../../../shared/utils/dom-event';
 
 /** Quanti passi di annulla si ricordano: bastano per un errore di click, senza tenere in memoria snapshot all'infinito. */
 const MAX_UNDO = 30;
@@ -40,6 +41,7 @@ interface PageEntry {
   styleUrls: ['./pdf-editor.component.scss'],
 })
 export class PdfEditorComponent implements OnInit {
+  protected readonly val = inputValue;
   private readonly pdfjs = inject(PdfjsService);
   private readonly seo = inject(SeoService);
   private readonly labInfo = inject(LabInfoService);

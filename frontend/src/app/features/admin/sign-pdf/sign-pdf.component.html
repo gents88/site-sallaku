@@ -64,7 +64,7 @@
       @if (selected(); as sel) {
         <div class="sel-bar" role="toolbar" [attr.aria-label]="'sign_pdf.selected_label' | translate">
           @if (selectedIsText()) {
-            <input class="sel-text" type="text" [value]="sel.text ?? ''" (input)="onTextInput($any($event.target).value)" [attr.aria-label]="'sign_pdf.field_text_label' | translate" maxlength="200">
+            <input class="sel-text" type="text" [value]="sel.text ?? ''" (input)="onTextInput(val($event))" [attr.aria-label]="'sign_pdf.field_text_label' | translate" maxlength="200">
           }
           <button type="button" class="sel-btn" (click)="resizeSelected(1 / 1.15)" [attr.aria-label]="'sign_pdf.field_smaller' | translate" [attr.title]="'sign_pdf.field_smaller' | translate">−</button>
           <button type="button" class="sel-btn" (click)="resizeSelected(1.15)" [attr.aria-label]="'sign_pdf.field_bigger' | translate" [attr.title]="'sign_pdf.field_bigger' | translate">+</button>
@@ -84,7 +84,7 @@
       <div class="page-nav">
         <button type="button" class="nav-btn" (click)="goTo(pageNum() - 1)" [disabled]="pageNum() <= 1" [attr.aria-label]="'sign_pdf.page_prev' | translate">‹</button>
         <span class="page-jump">
-          <input type="number" min="1" [max]="numPages()" [value]="pageNum()" (change)="goTo($any($event.target).value)" [attr.aria-label]="'sign_pdf.page_label' | translate">
+          <input type="number" min="1" [max]="numPages()" [value]="pageNum()" (change)="goTo(+val($event))" [attr.aria-label]="'sign_pdf.page_label' | translate">
           / {{ numPages() }}
         </span>
         <button type="button" class="nav-btn" (click)="goTo(pageNum() + 1)" [disabled]="pageNum() >= numPages()" [attr.aria-label]="'sign_pdf.page_next' | translate">›</button>
@@ -172,7 +172,7 @@
             <p class="pad-hint">{{ 'sign_pdf.pad_draw_hint' | translate }}</p>
           }
           @case ('type') {
-            <input class="pad-input" type="text" [value]="typedName()" (input)="onTypedName($any($event.target).value)" [placeholder]="'sign_pdf.pad_type_placeholder' | translate" [attr.aria-label]="'sign_pdf.pad_type_placeholder' | translate" maxlength="60">
+            <input class="pad-input" type="text" [value]="typedName()" (input)="onTypedName(val($event))" [placeholder]="'sign_pdf.pad_type_placeholder' | translate" [attr.aria-label]="'sign_pdf.pad_type_placeholder' | translate" maxlength="60">
             <div class="pad-fonts">
               @for (font of signatureFonts; track $index) {
                 <button type="button" class="pad-font" [class.pad-font--on]="typedFont() === $index" [style.font]="font" [style.color]="ink()" (click)="setTypedFont($index)">
@@ -189,7 +189,7 @@
             </label>
             @if (uploadImage(); as img) {
               <div class="pad-preview"><img [src]="img" alt=""></div>
-              <label class="pad-check"><input type="checkbox" [checked]="removeBg()" (change)="setRemoveBg($any($event.target).checked)"> {{ 'sign_pdf.pad_remove_bg' | translate }}</label>
+              <label class="pad-check"><input type="checkbox" [checked]="removeBg()" (change)="setRemoveBg(isChecked($event))"> {{ 'sign_pdf.pad_remove_bg' | translate }}</label>
             }
           }
         }
@@ -207,7 +207,7 @@
           <button type="button" class="link-btn" (click)="forgetSignature()">{{ 'sign_pdf.forget_signature' | translate }}</button>
         }
         <label class="pad-check pad-check--remember" [attr.title]="'sign_pdf.pad_remember_hint' | translate">
-          <input type="checkbox" [checked]="remember()" (change)="remember.set($any($event.target).checked)"> {{ 'sign_pdf.pad_remember' | translate }}
+          <input type="checkbox" [checked]="remember()" (change)="remember.set(isChecked($event))"> {{ 'sign_pdf.pad_remember' | translate }}
         </label>
       </div>
       <div class="pad-actions">

@@ -4,7 +4,7 @@
       <a routerLink="/dashboard" class="back-link"><mat-icon>arrow_back</mat-icon> {{ 'admin.dashboard' | translate }}</a>
       <h1>{{ 'blog_manage.title' | translate }}</h1>
     </div>
-    <button mat-raised-button color="primary" (click)="openCreate()">
+    <button type="button" mat-raised-button color="primary" (click)="openCreate()">
       <mat-icon>add</mat-icon> {{ 'blog_manage.new_post' | translate }}
     </button>
   </header>
@@ -238,7 +238,7 @@
             <mat-chip-grid #tagGrid>
               @for (tag of tags; track tag) {
                 <mat-chip [removable]="true" (removed)="removeTag(tag)">
-                  #{{ tag }}<button matChipRemove><mat-icon>cancel</mat-icon></button>
+                  #{{ tag }}<button type="button" matChipRemove><mat-icon>cancel</mat-icon></button>
                 </mat-chip>
               }
             </mat-chip-grid>
@@ -389,10 +389,10 @@
           <div class="list-item__actions">
             <a mat-icon-button [routerLink]="['/dashboard/blog/preview', post._id]" [matTooltip]="'blog_manage.action_preview' | translate"><mat-icon>visibility</mat-icon></a>
             @if (post.published) {
-              <button mat-icon-button (click)="unpublish(post)" [matTooltip]="'blog_manage.action_unpublish' | translate"><mat-icon>unpublished</mat-icon></button>
+              <button type="button" mat-icon-button (click)="unpublish(post)" [matTooltip]="'blog_manage.action_unpublish' | translate"><mat-icon>unpublished</mat-icon></button>
             }
-            <button mat-icon-button (click)="openEdit(post)" [matTooltip]="'common.edit' | translate"><mat-icon>edit</mat-icon></button>
-            <button mat-icon-button color="warn" (click)="delete(post._id)" [matTooltip]="'common.delete' | translate"><mat-icon>delete</mat-icon></button>
+            <button type="button" mat-icon-button (click)="openEdit(post)" [matTooltip]="'common.edit' | translate"><mat-icon>edit</mat-icon></button>
+            <button type="button" mat-icon-button color="warn" (click)="delete(post._id)" [matTooltip]="'common.delete' | translate"><mat-icon>delete</mat-icon></button>
           </div>
         </div>
       }

@@ -8,6 +8,7 @@ import { BreadcrumbComponent, BreadcrumbItem } from '../../../shared/components/
 import { AuthService } from '../../../core/services/auth.service';
 import { AuthModalService } from '../../../core/services/auth-modal.service';
 import { SnackbarService } from '../../../core/services/snackbar.service';
+import { inputValue } from '../../../shared/utils/dom-event';
 import {
   SavedResultsService,
   SavedResult,
@@ -32,6 +33,7 @@ const TOOL_ICON: Record<SavedResultToolType, string> = {
   styleUrls: ['./my-saved-results.component.scss'],
 })
 export class MySavedResultsComponent implements OnInit {
+  protected readonly val = inputValue;
   private readonly seo = inject(SeoService);
   private readonly langService = inject(LanguageService);
   private readonly t = inject(TranslateService);

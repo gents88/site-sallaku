@@ -4,7 +4,7 @@
       <a routerLink="/dashboard" class="back-link"><mat-icon>arrow_back</mat-icon> {{ 'admin.dashboard' | translate }}</a>
       <h1>{{ 'newsletter_manage.title' | translate }}</h1>
     </div>
-    <button mat-stroked-button [disabled]="exporting || !total" (click)="exportCsv()">
+    <button type="button" mat-stroked-button [disabled]="exporting || !total" (click)="exportCsv()">
       @if (exporting) {
         <mat-icon class="spin">sync</mat-icon>
       } @else {
@@ -51,7 +51,7 @@
               <time>{{ item.createdAt | date:'medium' }}</time>
             </span>
           </div>
-          <button mat-icon-button color="warn" [disabled]="removingId === item._id"
+          <button type="button" mat-icon-button color="warn" [disabled]="removingId === item._id"
                   (click)="remove(item)" [attr.title]="'common.delete' | translate">
             <mat-icon>delete</mat-icon>
           </button>
@@ -60,11 +60,11 @@
     </div>
 
     <div class="pagination">
-      <button mat-button [disabled]="page === 1" (click)="prevPage()">
+      <button type="button" mat-button [disabled]="page === 1" (click)="prevPage()">
         <mat-icon>chevron_left</mat-icon> {{ 'newsletter_manage.prev_page' | translate }}
       </button>
       <span class="pagination__info">{{ (page - 1) * 20 + 1 }}–{{ (page - 1) * 20 + subscribers.length }} / {{ total }}</span>
-      <button mat-button [disabled]="page * 20 >= total" (click)="nextPage()">
+      <button type="button" mat-button [disabled]="page * 20 >= total" (click)="nextPage()">
         {{ 'newsletter_manage.next_page' | translate }} <mat-icon>chevron_right</mat-icon>
       </button>
     </div>

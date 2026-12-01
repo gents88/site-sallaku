@@ -27,16 +27,16 @@
         <div class="doc-bar">
           <input class="in doc-name" type="text" maxlength="80"
                  [placeholder]="'editor.doc_name_placeholder' | translate"
-                 [value]="docName()" (input)="onDocNameChange($any($event.target).value)">
+                 [value]="docName()" (input)="onDocNameChange(val($event))">
           <div class="ac">
-            <button class="btn btn-s" (click)="pick.click()">{{ 'editor.import' | translate }}</button>
+            <button type="button" class="btn btn-s" (click)="pick.click()">{{ 'editor.import' | translate }}</button>
             <input #pick type="file" hidden accept=".docx,.txt,.md,.html,.htm" (change)="importFile($event)">
-            <button class="btn btn-s" [disabled]="exporting()" (click)="exportAs('html')">HTML</button>
-            <button class="btn btn-s" [disabled]="exporting()" (click)="exportAs('docx')">DOCX</button>
-            <button class="btn btn-p" [disabled]="exporting()" (click)="exportAs('pdf')">
+            <button type="button" class="btn btn-s" [disabled]="exporting()" (click)="exportAs('html')">HTML</button>
+            <button type="button" class="btn btn-s" [disabled]="exporting()" (click)="exportAs('docx')">DOCX</button>
+            <button type="button" class="btn btn-p" [disabled]="exporting()" (click)="exportAs('pdf')">
               {{ exporting() ? ('editor.exporting' | translate) : 'PDF' }}
             </button>
-            <button class="btn btn-s" (click)="sendToWorkspace()">
+            <button type="button" class="btn btn-s" (click)="sendToWorkspace()">
               {{ justSent() ? ('editor.workspace_sent' | translate) : ('🔗 ' + ('editor.workspace_send' | translate)) }}
             </button>
           </div>
@@ -44,7 +44,7 @@
 
         <!-- ── Toolbar formattazione ────────────────── -->
         <div class="fmt-bar">
-          <select class="sel" [attr.aria-label]="'editor.style' | translate" (change)="block($any($event.target).value); $any($event.target).value = ''">
+          <select class="sel" [attr.aria-label]="'editor.style' | translate" (change)="onBlockSelect($event)">
             <option value="" disabled selected>{{ 'editor.style' | translate }}</option>
             <option value="p">{{ 'editor.paragraph' | translate }}</option>
             <option value="h1">H1</option>
@@ -55,12 +55,12 @@
           @for (group of toolbar; track $index) {
             <span class="fmt-group">
               @for (b of group; track b.cmd + (b.arg ?? '')) {
-                <button class="tb" [title]="b.labelKey | translate" [attr.aria-label]="b.labelKey | translate" (click)="exec(b.cmd, b.arg)">{{ b.icon }}</button>
+                <button type="button" class="tb" [title]="b.labelKey | translate" [attr.aria-label]="b.labelKey | translate" (click)="exec(b.cmd, b.arg)">{{ b.icon }}</button>
               }
             </span>
           }
           <span class="fmt-group">
-            <button class="tb" [title]="'editor.link' | translate" [attr.aria-label]="'editor.link' | translate" (click)="addLink()">🔗</button>
+            <button type="button" class="tb" [title]="'editor.link' | translate" [attr.aria-label]="'editor.link' | translate" (click)="addLink()">🔗</button>
           </span>
           <span class="words">{{ wordCount() }} {{ 'editor.words' | translate }}</span>
         </div>

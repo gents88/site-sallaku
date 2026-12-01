@@ -53,28 +53,28 @@
         <!-- ── Toolbar ──────────────────────────── -->
         <div class="vw-toolbar">
           <div class="vw-group">
-            <button class="tb" (click)="goTo(pageNum() - 1)" [disabled]="pageNum() <= 1" [attr.aria-label]="'viewer.prev_page' | translate">‹</button>
+            <button type="button" class="tb" (click)="goTo(pageNum() - 1)" [disabled]="pageNum() <= 1" [attr.aria-label]="'viewer.prev_page' | translate">‹</button>
             <span class="vw-pageinfo">
               <input class="vw-pagein" type="number" min="1" [max]="numPages()"
-                     [value]="pageNum()" (change)="goTo(+$any($event.target).value)">
+                     [value]="pageNum()" (change)="goTo(+val($event))">
               / {{ numPages() }}
             </span>
-            <button class="tb" (click)="goTo(pageNum() + 1)" [disabled]="pageNum() >= numPages()" [attr.aria-label]="'viewer.next_page' | translate">›</button>
+            <button type="button" class="tb" (click)="goTo(pageNum() + 1)" [disabled]="pageNum() >= numPages()" [attr.aria-label]="'viewer.next_page' | translate">›</button>
           </div>
 
           <div class="vw-group">
-            <button class="tb" (click)="zoomBy(-0.25)" [disabled]="scale() <= 0.5" [attr.aria-label]="'viewer.zoom_out' | translate">−</button>
+            <button type="button" class="tb" (click)="zoomBy(-0.25)" [disabled]="scale() <= 0.5" [attr.aria-label]="'viewer.zoom_out' | translate">−</button>
             <span class="vw-zoom">{{ zoomPct() }}%</span>
-            <button class="tb" (click)="zoomBy(0.25)" [disabled]="scale() >= 4" [attr.aria-label]="'viewer.zoom_in' | translate">+</button>
-            <button class="tb tb--wide" (click)="fitWidth()">{{ 'viewer.fit_width' | translate }}</button>
+            <button type="button" class="tb" (click)="zoomBy(0.25)" [disabled]="scale() >= 4" [attr.aria-label]="'viewer.zoom_in' | translate">+</button>
+            <button type="button" class="tb tb--wide" (click)="fitWidth()">{{ 'viewer.fit_width' | translate }}</button>
           </div>
 
           <div class="vw-group vw-search">
             <input class="vw-searchin" type="search"
                    [placeholder]="'viewer.search_placeholder' | translate"
                    [value]="query()"
-                   (change)="search($any($event.target).value)"
-                   (keydown.enter)="search($any($event.target).value)">
+                   (change)="search(val($event))"
+                   (keydown.enter)="search(val($event))">
             @if (query()) {
               <span class="vw-matches">
                 @if (searching()) {
@@ -87,20 +87,20 @@
                   {{ matches().length === 0 ? ('viewer.no_matches' | translate) : (matchIdx() + 1) + '/' + matches().length }}
                 }
               </span>
-              <button class="tb" (click)="nextMatch(-1)" [disabled]="matches().length === 0" [attr.aria-label]="'viewer.prev_match' | translate">↑</button>
-              <button class="tb" (click)="nextMatch(1)" [disabled]="matches().length === 0" [attr.aria-label]="'viewer.next_match' | translate">↓</button>
+              <button type="button" class="tb" (click)="nextMatch(-1)" [disabled]="matches().length === 0" [attr.aria-label]="'viewer.prev_match' | translate">↑</button>
+              <button type="button" class="tb" (click)="nextMatch(1)" [disabled]="matches().length === 0" [attr.aria-label]="'viewer.next_match' | translate">↓</button>
             }
           </div>
 
           <div class="vw-group">
             @if (canAnnotate()) {
-              <button class="tb tb--wide" [class.tb--on]="annotateMode()" (click)="toggleAnnotateMode()">
+              <button type="button" class="tb tb--wide" [class.tb--on]="annotateMode()" (click)="toggleAnnotateMode()">
                 {{ (annotateMode() ? 'viewer.annotate_off' : 'viewer.annotate_on') | translate }}
               </button>
               @if (annotateMode()) {
                 <span class="vw-colors">
                   @for (c of colors; track c) {
-                    <button
+                    <button type="button"
                       class="vw-color"
                       [class.vw-color--on]="activeColor() === c"
                       [style.background]="c"
@@ -111,11 +111,11 @@
                 </span>
               }
             } @else {
-              <button class="tb tb--wide" (click)="saveCurrentToLibrary()">
+              <button type="button" class="tb tb--wide" (click)="saveCurrentToLibrary()">
                 📚 {{ 'viewer.save_to_library' | translate }}
               </button>
             }
-            <button class="tb tb--wide" (click)="close()">{{ 'viewer.close_file' | translate }}</button>
+            <button type="button" class="tb tb--wide" (click)="close()">{{ 'viewer.close_file' | translate }}</button>
           </div>
         </div>
 
@@ -133,7 +133,7 @@
         <div class="vw-body">
           <aside class="vw-thumbs">
             @for (t of thumbs(); track $index) {
-              <button class="vw-thumb" [class.vw-thumb--active]="$index + 1 === pageNum()" (click)="goTo($index + 1)">
+              <button type="button" class="vw-thumb" [class.vw-thumb--active]="$index + 1 === pageNum()" (click)="goTo($index + 1)">
                 @if (t) { <img [src]="t" alt="p. {{ $index + 1 }}"> } @else { <span class="vw-thumb-ph">{{ $index + 1 }}</span> }
                 <small>{{ $index + 1 }}</small>
               </button>
@@ -187,7 +187,7 @@
             <header class="vw-notes-head">
               <h2>🖍 {{ 'viewer.annotations_title' | translate }}</h2>
               @if (annotations().length) {
-                <button class="tb tb--wide" (click)="exportAnnotations()">
+                <button type="button" class="tb tb--wide" (click)="exportAnnotations()">
                   {{ 'viewer.export_annotations' | translate }} →
                 </button>
               }
@@ -199,7 +199,7 @@
               <ul class="vw-notes-list">
                 @for (a of annotations(); track a.id) {
                   <li class="vw-note" [style.border-left-color]="a.color">
-                    <button class="vw-note-jump" (click)="goToAnnotation(a)">
+                    <button type="button" class="vw-note-jump" (click)="goToAnnotation(a)">
                       {{ 'library.page_n' | translate: { n: a.page } }}
                     </button>
                     @if (a.quote) {
@@ -215,16 +215,16 @@
                           (keyup.enter)="saveNote(a)"
                           [placeholder]="'viewer.note_placeholder' | translate"
                         />
-                        <button class="tb" (click)="saveNote(a)">✓</button>
-                        <button class="tb" (click)="cancelNote()">✕</button>
+                        <button type="button" class="tb" (click)="saveNote(a)">✓</button>
+                        <button type="button" class="tb" (click)="cancelNote()">✕</button>
                       </div>
                     } @else {
-                      <button class="vw-note-text" (click)="startNote(a)">
+                      <button type="button" class="vw-note-text" (click)="startNote(a)">
                         {{ a.note || ('viewer.note_placeholder' | translate) }}
                       </button>
                     }
 
-                    <button
+                    <button type="button"
                       class="vw-note-del"
                       (click)="deleteAnnotation(a)"
                       [attr.aria-label]="'viewer.delete_annotation' | translate"
@@ -238,11 +238,11 @@
 
         <!-- ── Navigazione pagina mobile (sostituisce la sidebar thumb sotto i 700px) ── -->
         <div class="vw-mobile-nav">
-          <button class="tb" (click)="goTo(pageNum() - 1)" [disabled]="pageNum() <= 1" [attr.aria-label]="'viewer.prev_page' | translate">‹</button>
+          <button type="button" class="tb" (click)="goTo(pageNum() - 1)" [disabled]="pageNum() <= 1" [attr.aria-label]="'viewer.prev_page' | translate">‹</button>
           <input class="vw-pagein" type="number" min="1" [max]="numPages()"
-                 [value]="pageNum()" (change)="goTo(+$any($event.target).value)">
+                 [value]="pageNum()" (change)="goTo(+val($event))">
           <span class="vw-mobile-nav-total">/ {{ numPages() }}</span>
-          <button class="tb" (click)="goTo(pageNum() + 1)" [disabled]="pageNum() >= numPages()" [attr.aria-label]="'viewer.next_page' | translate">›</button>
+          <button type="button" class="tb" (click)="goTo(pageNum() + 1)" [disabled]="pageNum() >= numPages()" [attr.aria-label]="'viewer.next_page' | translate">›</button>
         </div>
       }
     </div>

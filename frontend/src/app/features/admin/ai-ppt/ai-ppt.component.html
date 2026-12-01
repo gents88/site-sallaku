@@ -19,10 +19,10 @@
       </p>
 
       <div class="hero-actions">
-        <button class="btn-primary hero-cta" (click)="scrollToGenerator()">
+        <button type="button" class="btn-primary hero-cta" (click)="scrollToGenerator()">
           🚀 {{ 'ai_ppt.cta_primary' | translate }}
         </button>
-        <button class="btn-ghost" (click)="useSampleTopic(); scrollToGenerator()">
+        <button type="button" class="btn-ghost" (click)="useSampleTopic(); scrollToGenerator()">
           {{ 'ai_ppt.cta_demo' | translate }}
         </button>
       </div>
@@ -82,7 +82,7 @@
             (ngModelChange)="topic.set($event)"
             [disabled]="loading()"
           ></textarea>
-          <button class="btn-sample-topic" (click)="useSampleTopic()" [disabled]="loading()">
+          <button type="button" class="btn-sample-topic" (click)="useSampleTopic()" [disabled]="loading()">
             {{ 'ai_ppt.btn_sample' | translate }}
           </button>
         </div>
@@ -94,7 +94,7 @@
           <label class="input-label">{{ 'ai_ppt.label_style' | translate }}</label>
           <div class="style-grid">
             @for (s of styles; track s.value) {
-              <button
+              <button type="button"
                 class="style-btn"
                 [class.active]="selectedStyle() === s.value"
                 (click)="selectedStyle.set(s.value)"
@@ -112,7 +112,7 @@
           <label class="input-label">{{ 'ai_ppt.label_slides_count' | translate }}</label>
           <div class="count-options">
             @for (n of slideCounts; track n) {
-              <button
+              <button type="button"
                 class="count-btn"
                 [class.active]="selectedCount() === n"
                 (click)="selectedCount.set(n)"
@@ -150,7 +150,7 @@
               <span class="context-file-name">{{ contextFileInfo()!.name }}</span>
               <span class="context-file-size">{{ contextFileInfo()!.size }}</span>
             </div>
-            <button class="context-file-remove" (click)="removeContextFile()" [attr.aria-label]="'ai_ppt.remove_context_file' | translate">✕</button>
+            <button type="button" class="context-file-remove" (click)="removeContextFile()" [attr.aria-label]="'ai_ppt.remove_context_file' | translate">✕</button>
           </div>
         }
 
@@ -173,7 +173,7 @@
 
       <app-ai-quota />
       <app-offline-tool-hint />
-      <button
+      <button type="button"
         class="btn-generate"
         [class.is-loading]="loading()"
         [disabled]="!topic().trim() || loading() || !network.online()"
@@ -229,21 +229,21 @@
         </div>
         <div class="result-header-actions">
           <div class="view-toggle">
-            <button [class.active]="viewMode() === 'carousel'" (click)="setViewMode('carousel')">🖥 {{ 'ai_ppt.btn_carousel' | translate }}</button>
-            <button [class.active]="viewMode() === 'grid'"     (click)="setViewMode('grid')"   >⊞ {{ 'ai_ppt.btn_grid' | translate }}</button>
+            <button type="button" [class.active]="viewMode() === 'carousel'" (click)="setViewMode('carousel')">🖥 {{ 'ai_ppt.btn_carousel' | translate }}</button>
+            <button type="button" [class.active]="viewMode() === 'grid'"     (click)="setViewMode('grid')"   >⊞ {{ 'ai_ppt.btn_grid' | translate }}</button>
           </div>
-          <button class="action-btn" [disabled]="exporting()" (click)="exportSlides()">
+          <button type="button" class="action-btn" [disabled]="exporting()" (click)="exportSlides()">
             {{ exporting() ? '⏳ ' + ('ai_ppt.btn_exporting' | translate) : '⬇ ' + ('ai_ppt.btn_export' | translate) }}
           </button>
-          <button class="action-btn" [disabled]="sending()" (click)="sendToWorkspace()">
+          <button type="button" class="action-btn" [disabled]="sending()" (click)="sendToWorkspace()">
             {{ justSent() ? ('ai_ppt.workspace_sent' | translate) : ('🔗 ' + ('ai_ppt.workspace_send' | translate)) }}
           </button>
-          <button class="action-btn" [disabled]="saving()" (click)="saveToAccount()">
+          <button type="button" class="action-btn" [disabled]="saving()" (click)="saveToAccount()">
             {{ saving() ? ('💾 ' + ('saved_results.saving_cta' | translate))
               : justSaved() ? ('saved_results.saved_cta' | translate)
               : ('💾 ' + ('saved_results.save_cta_short' | translate)) }}
           </button>
-          <button class="action-btn action-btn-ghost" (click)="reset()">↩ {{ 'ai_ppt.btn_new' | translate }}</button>
+          <button type="button" class="action-btn action-btn-ghost" (click)="reset()">↩ {{ 'ai_ppt.btn_new' | translate }}</button>
         </div>
       </div>
 
@@ -285,13 +285,13 @@
             }
 
             <div class="carousel-nav">
-              <button class="nav-btn nav-prev" (click)="prevSlide()" [disabled]="activeSlideIdx() === 0" [attr.aria-label]="'ai_ppt.prev_slide' | translate">‹</button>
+              <button type="button" class="nav-btn nav-prev" (click)="prevSlide()" [disabled]="activeSlideIdx() === 0" [attr.aria-label]="'ai_ppt.prev_slide' | translate">‹</button>
               <div class="nav-dots">
                 @for (s of res.slides; track $index) {
-                  <button class="nav-dot" [class.active]="activeSlideIdx() === $index" (click)="goToSlide($index)" [attr.aria-label]="'Slide ' + ($index + 1)"></button>
+                  <button type="button" class="nav-dot" [class.active]="activeSlideIdx() === $index" (click)="goToSlide($index)" [attr.aria-label]="'Slide ' + ($index + 1)"></button>
                 }
               </div>
-              <button class="nav-btn nav-next" (click)="nextSlide()" [disabled]="activeSlideIdx() === totalSlides() - 1" [attr.aria-label]="'ai_ppt.next_slide' | translate">›</button>
+              <button type="button" class="nav-btn nav-next" (click)="nextSlide()" [disabled]="activeSlideIdx() === totalSlides() - 1" [attr.aria-label]="'ai_ppt.next_slide' | translate">›</button>
             </div>
 
             <div class="carousel-progress">
@@ -299,14 +299,14 @@
             </div>
 
             <div class="carousel-actions">
-              <button class="action-btn-sm" (click)="copySlideContent()">{{ copied() ? ('ai_ppt.btn_copied' | translate) : ('ai_ppt.btn_copy_slide' | translate) }}</button>
-              <button class="action-btn-sm" (click)="toggleFullscreen()">{{ isFullscreen() ? ('ai_ppt.btn_exit_fullscreen' | translate) : ('ai_ppt.btn_fullscreen' | translate) }}</button>
+              <button type="button" class="action-btn-sm" (click)="copySlideContent()">{{ copied() ? ('ai_ppt.btn_copied' | translate) : ('ai_ppt.btn_copy_slide' | translate) }}</button>
+              <button type="button" class="action-btn-sm" (click)="toggleFullscreen()">{{ isFullscreen() ? ('ai_ppt.btn_exit_fullscreen' | translate) : ('ai_ppt.btn_fullscreen' | translate) }}</button>
             </div>
           </div>
 
           <div class="slide-thumbnails">
             @for (s of res.slides; track $index) {
-              <button class="thumb" [class.active]="activeSlideIdx() === $index" (click)="goToSlide($index)">
+              <button type="button" class="thumb" [class.active]="activeSlideIdx() === $index" (click)="goToSlide($index)">
                 <span class="thumb-num">{{ $index + 1 }}</span>
                 <span class="thumb-title">{{ s.title }}</span>
               </button>
@@ -335,7 +335,7 @@
       }
 
       <div class="result-footer">
-        <button class="btn-ghost" (click)="reset()">{{ 'ai_ppt.btn_generate_another' | translate }}</button>
+        <button type="button" class="btn-ghost" (click)="reset()">{{ 'ai_ppt.btn_generate_another' | translate }}</button>
       </div>
 
     </section>
