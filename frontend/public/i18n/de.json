@@ -1091,7 +1091,8 @@
     "prev_slide": "Vorherige Folie",
     "next_slide": "Nächste Folie",
     "seo_title": "KI-Präsentationsgenerator",
-    "seo_description": "KI-Präsentationsgenerator: Erstellen Sie Folien aus einem Thema in Sekunden, mit Titeln, Aufzählungen und Notizen. 5 bis 20 Folien, kostenlos."
+    "seo_description": "KI-Präsentationsgenerator: Erstellen Sie Folien aus einem Thema in Sekunden, mit Titeln, Aufzählungen und Notizen. 5 bis 20 Folien, kostenlos.",
+    "topic_placeholder": "z. B.  Die Zukunft erneuerbarer Energien: Sonne, Wind und Wasserstoff\nz. B.  Wirksame Strategien für die Führung von Remote-Teams\nz. B.  Ein nachhaltiges SaaS-Geschäft im Jahr 2026 aufbauen"
   },
   "ai_formatter": {
     "title": "KI-Formatierer",
@@ -1986,7 +1987,23 @@
     "notify_label": "Beim Erscheinen einen Newsletter an die Abonnenten senden",
     "scheduled_badge": "Geplant",
     "scheduled_msg": "Beitrag geplant.",
-    "schedule_past": "Wähle ein Datum und eine Uhrzeit in der Zukunft."
+    "schedule_past": "Wähle ein Datum und eine Uhrzeit in der Zukunft.",
+    "pdf_upload": {
+      "step": "Schritt 1",
+      "title": "PDF hochladen und Entwurf erstellen",
+      "intro": "Wähle die Ausgabesprache, lade ein PDF hoch und lass die KI einen Artikelentwurf erstellen, den du vor der Veröffentlichung bearbeiten kannst.",
+      "select": "PDF auswählen",
+      "language": "Sprache",
+      "instructions": "Optionale Anweisungen für die KI",
+      "instructions_ph": "Beispiel: Konzentriere dich auf technische Erkenntnisse und halte den Ton praxisnah.",
+      "uploading": "PDF wird hochgeladen…",
+      "generating": "PDF hochgeladen. Die KI schreibt den Artikel…",
+      "hint": "Akzeptiertes Format: PDF. Maximale Größe: {{max}} MB.",
+      "generate": "Entwurf erstellen",
+      "err_type": "Es sind nur PDF-Dateien erlaubt.",
+      "err_size": "Die gewählte Datei überschreitet {{max}} MB.",
+      "err_none": "Wähle ein PDF, bevor du den Entwurf erstellst."
+    }
   },
   "privacy": {
     "title": "Datenschutzerklärung",
@@ -4227,5 +4244,17 @@
     "headline_lead": "Ich gestalte",
     "headline_accent": "digitale Erlebnisse",
     "h1_suffix": "Senior-Angular-Entwickler und Schöpfer kostenloser Tools"
+  },
+  "a11y": {
+    "pdf_preview": "PDF-Vorschau",
+    "image_preview": "Bildvorschau",
+    "pdf_original": "Original-PDF",
+    "pdf_translated": "Übersetztes PDF",
+    "contact_form": "Kontaktformular",
+    "contact_info": "Kontaktinformationen",
+    "note_form": "Notizformular",
+    "breadcrumb": "Brotkrümelnavigation",
+    "testimonial_form": "Formular für Erfahrungsberichte",
+    "select_all_messages": "Alle Nachrichten auswählen"
   }
 }

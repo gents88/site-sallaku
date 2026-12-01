@@ -181,8 +181,8 @@
 
               <article class="pv" *ngIf="file()">
                 <h3>{{ 'convert.preview_title' | translate }}</h3>
-                <iframe *ngIf="kind() === 'pdf' && pdf()" [src]="pdf()" class="fr" title="PDF preview"></iframe>
-                <img *ngIf="kind() === 'image' && img()" [src]="img()" class="im" alt="preview">
+                <iframe *ngIf="kind() === 'pdf' && pdf()" [src]="pdf()" class="fr" [attr.title]="'a11y.pdf_preview' | translate"></iframe>
+                <img *ngIf="kind() === 'image' && img()" [src]="img()" class="im" [alt]="'a11y.image_preview' | translate">
                 <pre *ngIf="(kind() === 'text' || kind() === 'base64') && txt()" class="tx">{{ txt() }}</pre>
                 <p *ngIf="kind() === 'unknown'" class="pv-unknown">{{ 'convert.preview_unavailable' | translate }}</p>
                 <p *ngIf="hint()" class="hint">{{ hint() }}</p>

@@ -454,7 +454,7 @@
                   class="contact-checkbox"
                   [checked]="allSelected"
                   (change)="toggleSelectAll()"
-                  aria-label="Select all messages">
+                  [attr.aria-label]="'a11y.select_all_messages' | translate">
                 <span class="contacts-toolbar__label">
                   @if (anySelected) {
                     {{ selectedIds.size }}&nbsp;{{ 'admin.selected' | translate }}

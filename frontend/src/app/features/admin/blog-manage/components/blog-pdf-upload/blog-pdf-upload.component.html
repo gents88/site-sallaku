@@ -1,13 +1,13 @@
 <section class="upload-panel">
   <div class="upload-panel__header">
     <div>
-      <span class="upload-panel__eyebrow">Step 1</span>
-      <h3>Upload PDF and generate a draft</h3>
-      <p>Choose the output language, upload a PDF, and let AI prepare a blog draft that you can edit before publishing.</p>
+      <span class="upload-panel__eyebrow">{{ 'blog_manage.pdf_upload.step' | translate }}</span>
+      <h3>{{ 'blog_manage.pdf_upload.title' | translate }}</h3>
+      <p>{{ 'blog_manage.pdf_upload.intro' | translate }}</p>
     </div>
     <label class="upload-panel__picker" [class.upload-panel__picker--disabled]="loading">
       <mat-icon>upload_file</mat-icon>
-      <span>{{ selectedFile?.name || 'Select PDF' }}</span>
+      <span>{{ selectedFile?.name || ('blog_manage.pdf_upload.select' | translate) }}</span>
       <input type="file" accept="application/pdf,.pdf" (change)="onFileSelected($event)" [disabled]="loading" />
     </label>
   </div>
@@ -15,7 +15,7 @@
   <form [formGroup]="uploadForm">
     <div class="upload-panel__grid">
       <mat-form-field appearance="outline">
-        <mat-label>Language</mat-label>
+        <mat-label>{{ 'blog_manage.pdf_upload.language' | translate }}</mat-label>
         <mat-select formControlName="language">
           <mat-option value="it">Italiano</mat-option>
           <mat-option value="en">English</mat-option>
@@ -24,8 +24,8 @@
       </mat-form-field>
 
       <mat-form-field appearance="outline" class="upload-panel__context">
-        <mat-label>Optional AI instructions</mat-label>
-        <textarea matInput rows="3" formControlName="context" placeholder="Example: focus on technical takeaways and keep the tone practical."></textarea>
+        <mat-label>{{ 'blog_manage.pdf_upload.instructions' | translate }}</mat-label>
+        <textarea matInput rows="3" formControlName="context" [placeholder]="'blog_manage.pdf_upload.instructions_ph' | translate"></textarea>
       </mat-form-field>
     </div>
   </form>
@@ -37,15 +37,15 @@
   @if (loading) {
     <div class="upload-panel__progress">
       <mat-progress-bar mode="determinate" [value]="progress"></mat-progress-bar>
-      <p>{{ processing ? 'PDF uploaded. AI is generating the article…' : 'Uploading PDF…' }} {{ progress }}%</p>
+      <p>{{ (processing ? 'blog_manage.pdf_upload.generating' : 'blog_manage.pdf_upload.uploading') | translate }} {{ progress }}%</p>
     </div>
   }
 
   <div class="upload-panel__actions">
-    <span class="upload-panel__hint">Accepted format: PDF. Maximum size: {{ maxFileSizeMb }} MB.</span>
+    <span class="upload-panel__hint">{{ 'blog_manage.pdf_upload.hint' | translate: { max: maxFileSizeMb } }}</span>
     <button mat-raised-button color="primary" type="button" (click)="submit()" [disabled]="loading || !selectedFile">
       <mat-icon>auto_awesome</mat-icon>
-      Generate Draft
+      {{ 'blog_manage.pdf_upload.generate' | translate }}
     </button>
   </div>
 </section>

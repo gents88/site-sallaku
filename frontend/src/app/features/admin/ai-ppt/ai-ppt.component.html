@@ -76,7 +76,7 @@
         <div class="topic-input-wrap">
           <textarea
             class="topic-input"
-            placeholder="e.g.  The Future of Renewable Energy: Solar, Wind, and Hydrogen&#10;e.g.  Effective Remote Team Leadership Strategies&#10;e.g.  Building a Sustainable SaaS Business in 2026"
+            [placeholder]="'ai_ppt.topic_placeholder' | translate"
             rows="3"
             [ngModel]="topic()"
             (ngModelChange)="topic.set($event)"

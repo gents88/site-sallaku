@@ -162,7 +162,7 @@ import { ProfilePhotoComponent } from '../../../shared/components/profile-photo/
               class="chat-input"
               #inputEl
               [(ngModel)]="inputText"
-              placeholder="Scrivi un messaggio…"
+              [placeholder]="'chatbot_ui.placeholder' | translate"
               [disabled]="isLoading"
               rows="1"
               [attr.aria-label]="'ai_assistant.message_input' | translate"
