@@ -38,7 +38,7 @@ describe('PdfSearchComponent', () => {
   const originalMatchMedia = window.matchMedia;
 
   function configure(): void {
-    searchMock = vi.fn().mockReturnValue(of([]));
+    searchMock = vi.fn().mockReturnValue(of({ results: [], failedSources: [] }));
     downloadBlobMock = vi.fn();
     libraryMock = {
       refresh: vi.fn().mockResolvedValue([]),
@@ -456,13 +456,38 @@ describe('PdfSearchComponent', () => {
 
     it('una query ripetuta usa la cache e non richiama il servizio', () => {
       configure();
-      searchMock.mockReturnValue(of([makeResult({ id: 'x', title: 'Xxx' })]));
+      searchMock.mockReturnValue(of({ results: [makeResult({ id: 'x', title: 'Xxx' })], failedSources: [] }));
       const component = TestBed.createComponent(PdfSearchComponent).componentInstance;
       component.query.set('alice');
       component.search();
       component.search();
       expect(searchMock).toHaveBeenCalledTimes(1);
       expect(component.results()).toHaveLength(1);
+    });
+
+    it('con fonti mancanti le riporta e non salva la ricerca in cache', () => {
+      configure();
+      searchMock.mockReturnValue(of({ results: [makeResult({ id: 'x', title: 'Xxx' })], failedSources: ['wikimedia', 'arxiv'] }));
+      const component = TestBed.createComponent(PdfSearchComponent).componentInstance;
+      component.query.set('alice');
+      component.search();
+      expect(component.failedSources()).toEqual(['wikimedia', 'arxiv']);
+      expect(component.failedSourceNames()).toBe('Wikimedia Commons, arXiv');
+      component.search();
+      expect(searchMock).toHaveBeenCalledTimes(2);
+    });
+
+    it('una ricerca completa azzera l\'avviso delle fonti mancanti', () => {
+      configure();
+      searchMock.mockReturnValueOnce(of({ results: [makeResult({ id: 'x', title: 'Xxx' })], failedSources: ['pmc'] }));
+      searchMock.mockReturnValueOnce(of({ results: [makeResult({ id: 'y', title: 'Yyy' })], failedSources: [] }));
+      const component = TestBed.createComponent(PdfSearchComponent).componentInstance;
+      component.query.set('uno');
+      component.search();
+      expect(component.failedSources()).toEqual(['pmc']);
+      component.query.set('due');
+      component.search();
+      expect(component.failedSources()).toEqual([]);
     });
 
     it('goToCanvasPage limita il valore al numero di pagine', () => {

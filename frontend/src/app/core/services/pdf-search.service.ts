@@ -19,6 +19,14 @@ export interface PdfSearchResult {
   previewable: boolean;
   /** Scan resolution (pixels/inch) for physical-book scans — currently only ever set for Internet Archive, and only when its own scanning pipeline recorded one. Always null for native digital PDFs (Gutenberg/arXiv/PMC). */
   scanPpi: number | null;
+  /** 'uncertain': fonte senza copertina né pagine o scansione a bassa risoluzione — l'anteprima potrebbe non aprirsi bene. */
+  reliability?: 'uncertain';
+}
+
+export interface PdfSearchOutcome {
+  results: PdfSearchResult[];
+  /** Fonti che non hanno risposto in tempo: i risultati possono essere incompleti. */
+  failedSources: PdfSource[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -28,12 +36,12 @@ export class PdfSearchService {
 
   readonly isLoading = signal<boolean>(false);
 
-  search(query: string): Observable<PdfSearchResult[]> {
+  search(query: string): Observable<PdfSearchOutcome> {
     this.isLoading.set(true);
     return this.http
-      .get<{ results: PdfSearchResult[] }>(this.api, { params: { q: query } })
+      .get<{ results: PdfSearchResult[]; failedSources?: PdfSource[] }>(this.api, { params: { q: query } })
       .pipe(
-        map((res) => res.results),
+        map((res) => ({ results: res.results ?? [], failedSources: res.failedSources ?? [] })),
         finalize(() => this.isLoading.set(false)),
         catchError((err) => throwError(() => err)),
       );

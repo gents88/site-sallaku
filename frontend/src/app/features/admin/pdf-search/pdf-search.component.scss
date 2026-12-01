@@ -432,6 +432,17 @@ $error-clr:     #f87171;
   &.quality-low { background: rgba(251, 146, 60, 0.12); color: var(--c-orange, #fb923c); }
 }
 
+.uncertain-pill {
+  font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 100px;
+  background: rgba(251, 146, 60, 0.12); color: var(--c-orange, #fb923c);
+}
+
+.sources-notice {
+  margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; font-size: 13px; line-height: 1.4;
+  background: var(--bg-tertiary, rgba(128, 128, 128, 0.12)); border: 1px solid var(--border-color, rgba(128, 128, 128, 0.45));
+  color: var(--text-secondary, #8b949e);
+}
+
 // ── PREVIEW MODAL ─────────────────────────────────────────────────────────────
 .modal-backdrop {
   position: fixed; inset: 0; z-index: 1000;

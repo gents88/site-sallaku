@@ -63,6 +63,13 @@
       </div>
     }
 
+    @if (failedSources().length > 0 && !loading() && !error()) {
+      <div class="sources-notice" role="status">
+        <span aria-hidden="true">ℹ️</span>
+        {{ 'pdf_search.notice_sources_missing' | translate: { sources: failedSourceNames() } }}
+      </div>
+    }
+
     @if (!hasSearched() && !loading()) {
       <div class="state-panel">
         <div class="state-icon">📖</div>
@@ -226,6 +233,9 @@
                   <span class="quality-pill" [class.quality-hd]="quality === 'hd'" [class.quality-low]="quality === 'low'">
                     {{ (quality === 'hd' ? 'pdf_search.quality_hd' : 'pdf_search.quality_low') | translate }}
                   </span>
+                }
+                @if (r.reliability === 'uncertain' && scanQuality(r) !== 'low') {
+                  <span class="uncertain-pill" [attr.title]="'pdf_search.badge_uncertain_hint' | translate">{{ 'pdf_search.badge_uncertain' | translate }}</span>
                 }
                 @if (r.duplicateCount > 1) {
                   <span class="duplicate-pill">{{ 'pdf_search.duplicate_count' | translate: { count: r.duplicateCount - 1 } }}</span>

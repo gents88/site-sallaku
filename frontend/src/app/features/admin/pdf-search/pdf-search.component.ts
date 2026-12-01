@@ -12,7 +12,8 @@ import { BreadcrumbComponent, BreadcrumbItem } from '../../../shared/components/
 import { WorkspaceService } from '../../../core/services/workspace.service';
 import { AnalyticsTrackingService } from '../../../core/services/analytics-tracking.service';
 import { PdfjsService, PdfDocument } from '../../../core/services/pdfjs.service';
-import { PdfSearchService, PdfSearchResult, PdfSource } from '../../../core/services/pdf-search.service';
+import { PdfSearchService, PdfSearchResult, PdfSearchOutcome, PdfSource } from '../../../core/services/pdf-search.service';
+import { searchErrorKey } from './search-error';
 import { LibraryService } from '../../../core/services/library.service';
 import { LabToolInfoComponent } from '../../../shared/components/lab-tool-info/lab-tool-info.component';
 import { LabInfoService } from '../../../shared/components/lab-tool-info/lab-info.service';
@@ -20,6 +21,10 @@ import { LabInfoService } from '../../../shared/components/lab-tool-info/lab-inf
 const MOBILE_QUERY = '(max-width: 640px)';
 /** Quante pagine bianche iniziali il lettore salta da solo all'apertura. */
 const MAX_AUTO_SKIP_BLANK = 5;
+const SOURCE_NAMES: Record<PdfSource, string> = {
+  internet_archive: 'Internet Archive', gutenberg: 'Project Gutenberg', arxiv: 'arXiv',
+  pmc: 'PubMed Central', zenodo: 'Zenodo', wikimedia: 'Wikimedia Commons',
+};
 const BOOK_SOURCES: PdfSource[] = ['internet_archive', 'gutenberg', 'wikimedia'];
 const PAPER_SOURCES: PdfSource[] = ['arxiv', 'pmc', 'zenodo'];
 const RECENT_SEARCHES_KEY = 'pdf-search-recent-queries';
@@ -94,6 +99,10 @@ export class PdfSearchComponent implements OnInit, OnDestroy {
   readonly query = signal('');
   readonly results = signal<PdfSearchResult[]>([]);
   readonly error = signal('');
+  /** Fonti che non hanno risposto all'ultima ricerca: si avvisa che l'elenco può essere incompleto. */
+  readonly failedSources = signal<PdfSource[]>([]);
+  /** Nomi delle fonti mancanti, da mostrare nell'avviso (nomi propri, non si traducono). */
+  readonly failedSourceNames = computed(() => this.failedSources().map((s) => SOURCE_NAMES[s] ?? s).join(', '));
   readonly hasSearched = signal(false);
   readonly selected = signal<PdfSearchResult | null>(null);
 
@@ -252,20 +261,21 @@ export class PdfSearchComponent implements OnInit, OnDestroy {
         switchMap((q) =>
           this.searchCache(q).pipe(
             catchError((err) => {
-              const rawMsg = err?.error?.message;
-              const msg = Array.isArray(rawMsg) ? rawMsg.join(' ') : rawMsg || this.translate.instant('pdf_search.err_search');
-              this.error.set(msg);
+              // Mai il testo inglese del server: si traduce in base all'esito.
+              this.error.set(this.translate.instant(searchErrorKey(err)));
               this.results.set([]);
+              this.failedSources.set([]);
               return of(null);
             }),
           ),
         ),
         takeUntilDestroyed(),
       )
-      .subscribe((results) => {
-        if (results === null) return;
+      .subscribe((outcome) => {
+        if (outcome === null) return;
         this.error.set('');
-        this.results.set(results);
+        this.results.set(outcome.results);
+        this.failedSources.set(outcome.failedSources);
         // Se il filtro attivo resterebbe vuoto (es. "Paper" su una query di soli libri) si torna a "Tutti".
         if (this.sourceFilter() !== 'all' && this.sourceFilter() !== 'favorites' && this.displayResults().length === 0) {
           this.sourceFilter.set('all');
@@ -273,7 +283,7 @@ export class PdfSearchComponent implements OnInit, OnDestroy {
       });
   }
 
-  private readonly resultsCache = new Map<string, PdfSearchResult[]>();
+  private readonly resultsCache = new Map<string, PdfSearchOutcome>();
 
   private searchCache(q: string) {
     const key = q.trim().toLowerCase();
@@ -281,7 +291,8 @@ export class PdfSearchComponent implements OnInit, OnDestroy {
     if (hit) return of(hit);
     return this.service.search(q).pipe(
       tap((res) => {
-        if (res.length === 0) return;
+        // Si ricorda solo una risposta completa: con fonti mancanti il prossimo tentativo può andare meglio.
+        if (res.results.length === 0 || res.failedSources.length > 0) return;
         this.resultsCache.set(key, res);
         if (this.resultsCache.size > SEARCH_CACHE_MAX) {
           this.resultsCache.delete(this.resultsCache.keys().next().value as string);
