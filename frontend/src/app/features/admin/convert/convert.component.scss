@@ -324,3 +324,13 @@
   padding: 0.85rem 1.6rem;
   font-size: 1.05rem;
 }
+
+    /* Schermi touch: il pulsante dei preferiti è sempre visibile (senza passaggio del mouse) e da 44 px */
+    @media (pointer: coarse) {
+      .cp-search { min-height: 44px; }
+      .cp-card-label { padding-right: 2.8rem; }
+      .cp-fav {
+        top: 0; right: 0; width: 44px; height: 44px; padding: 0; opacity: .75;
+        display: flex; align-items: center; justify-content: center;
+      }
+    }
