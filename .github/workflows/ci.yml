@@ -123,6 +123,9 @@ jobs:
       - name: Blog redirects script tests
         run: node --test ../scripts/blog-redirects.test.js
 
+      - name: Redirect rules tests (.htaccess)
+        run: node --test ../scripts/htaccess-redirects.test.js
+
       - name: Dist check script tests
         run: node --test ../scripts/check-dist.test.js
 
