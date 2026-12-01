@@ -18,6 +18,8 @@ import { LabToolInfoComponent } from '../../../shared/components/lab-tool-info/l
 import { LabInfoService } from '../../../shared/components/lab-tool-info/lab-info.service';
 
 const MOBILE_QUERY = '(max-width: 640px)';
+/** Quante pagine bianche iniziali il lettore salta da solo all'apertura. */
+const MAX_AUTO_SKIP_BLANK = 5;
 const BOOK_SOURCES: PdfSource[] = ['internet_archive', 'gutenberg', 'wikimedia'];
 const PAPER_SOURCES: PdfSource[] = ['arxiv', 'pmc', 'zenodo'];
 const RECENT_SEARCHES_KEY = 'pdf-search-recent-queries';
@@ -589,6 +591,7 @@ export class PdfSearchComponent implements OnInit, OnDestroy {
     this.canvasViewerLoading.set(true);
     this.canvasViewerFailed.set(false);
     this.canvasPageNum.set(1);
+    this.autoSkipBlank = MAX_AUTO_SKIP_BLANK;
     this.canvasNumPages.set(0);
     this.zoomIndex.set(DEFAULT_ZOOM_INDEX);
 
@@ -645,6 +648,9 @@ export class PdfSearchComponent implements OnInit, OnDestroy {
     return url;
   }
 
+  /** Pagine bianche (copertina, retro) da saltare da sole all'apertura; si azzera appena l'utente cambia pagina. */
+  private autoSkipBlank = 0;
+
   private async renderCanvasPage(): Promise<void> {
     const token = this.previewToken;
     const pageNum = this.canvasPageNum();
@@ -654,8 +660,17 @@ export class PdfSearchComponent implements OnInit, OnDestroy {
       const url = await this.rasterPage(pageNum);
       // Click rapidi su ›: vince solo l'ultima pagina richiesta.
       if (!url || token !== this.previewToken || pageNum !== this.canvasPageNum()) return;
+      const isBlank = this.blankPages.has(`${ZOOM_LEVELS[this.zoomIndex()]}:${pageNum}`);
+      // All'apertura, se la prima pagina è bianca si passa da soli alla prima con contenuto (al massimo qualche pagina).
+      if (isBlank && this.autoSkipBlank > 0 && pageNum < this.canvasNumPages()) {
+        this.autoSkipBlank--;
+        this.canvasPageNum.set(pageNum + 1);
+        await this.renderCanvasPage();
+        return;
+      }
+      this.autoSkipBlank = 0;
       this._pdfPageObjectUrl = url;
-      this.canvasPageBlank.set(this.blankPages.has(`${ZOOM_LEVELS[this.zoomIndex()]}:${pageNum}`));
+      this.canvasPageBlank.set(isBlank);
       this.canvasPageUrl.set(url);
       void this.prefetchPage(pageNum + 1);
     } catch (err) {
@@ -685,18 +700,21 @@ export class PdfSearchComponent implements OnInit, OnDestroy {
   }
 
   nextCanvasPage(): void {
+    this.autoSkipBlank = 0;
     if (this.canvasPageNum() >= this.canvasNumPages()) return;
     this.canvasPageNum.update((p) => p + 1);
     void this.renderCanvasPage();
   }
 
   prevCanvasPage(): void {
+    this.autoSkipBlank = 0;
     if (this.canvasPageNum() <= 1) return;
     this.canvasPageNum.update((p) => p - 1);
     void this.renderCanvasPage();
   }
 
   goToCanvasPage(value: string | number): void {
+    this.autoSkipBlank = 0;
     const n = Math.round(Number(value));
     if (!Number.isFinite(n)) return;
     const clamped = Math.min(Math.max(n, 1), this.canvasNumPages());
