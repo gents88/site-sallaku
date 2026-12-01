@@ -819,3 +819,22 @@ $error-clr:     #f87171;
     animation: none !important; transition: none !important; transform: none !important;
   }
 }
+
+// ── Aree di tocco da almeno 44 px su schermi touch (WCAG 2.5.5 / linee guida Apple e Android) ─────────
+@media (pointer: coarse) {
+  .chip, .copy-link-btn, .sort-select, .group-toggle, .suggest-chip { min-height: 44px; }
+  .favorite-star {
+    // L'icona resta piccola: è l'area di tocco a crescere, senza spostare il resto della scheda.
+    &::after { content: ''; position: absolute; inset: -9px; }
+  }
+  .preview-close, .preview-max,
+  .canvas-page-nav button, .canvas-page-nav .zoom-group button { width: 44px; height: 44px; }
+  .canvas-page-nav .page-jump input { height: 44px; }
+  .preview-actions .btn-download { height: 44px; min-height: 44px; }
+}
+// Telefoni molto stretti (320 px): con sei controlli da 44 px il livello di zoom a parole non entra, si nasconde.
+@media (pointer: coarse) and (max-width: 359px) {
+  .canvas-page-nav .zoom-level { display: none; }
+  .canvas-page-nav button { flex-shrink: 0; }
+  .canvas-page-nav .page-jump input { width: 38px; }
+}
