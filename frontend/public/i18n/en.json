@@ -1091,7 +1091,8 @@
     "prev_slide": "Previous slide",
     "next_slide": "Next slide",
     "seo_title": "AI Presentation Generator",
-    "seo_description": "AI presentation generator: create slides from a topic in seconds, with titles, bullet points and speaker notes. 5 to 20 slides, free."
+    "seo_description": "AI presentation generator: create slides from a topic in seconds, with titles, bullet points and speaker notes. 5 to 20 slides, free.",
+    "topic_placeholder": "e.g.  The Future of Renewable Energy: Solar, Wind, and Hydrogen\ne.g.  Effective Remote Team Leadership Strategies\ne.g.  Building a Sustainable SaaS Business in 2026"
   },
   "ai_formatter": {
     "title": "AI Formatter",
@@ -1986,7 +1987,23 @@
     "notify_label": "When it goes live, send a newsletter to subscribers",
     "scheduled_badge": "Scheduled",
     "scheduled_msg": "Post scheduled.",
-    "schedule_past": "Pick a date and time in the future."
+    "schedule_past": "Pick a date and time in the future.",
+    "pdf_upload": {
+      "step": "Step 1",
+      "title": "Upload PDF and generate a draft",
+      "intro": "Choose the output language, upload a PDF, and let AI prepare a blog draft that you can edit before publishing.",
+      "select": "Select PDF",
+      "language": "Language",
+      "instructions": "Optional AI instructions",
+      "instructions_ph": "Example: focus on technical takeaways and keep the tone practical.",
+      "uploading": "Uploading PDF…",
+      "generating": "PDF uploaded. AI is generating the article…",
+      "hint": "Accepted format: PDF. Maximum size: {{max}} MB.",
+      "generate": "Generate Draft",
+      "err_type": "Only PDF files are allowed.",
+      "err_size": "The selected file exceeds {{max}} MB.",
+      "err_none": "Choose a PDF before generating a draft."
+    }
   },
   "privacy": {
     "title": "Privacy Policy",
@@ -4227,5 +4244,17 @@
     "headline_lead": "Creating",
     "headline_accent": "digital experiences",
     "h1_suffix": "senior Angular developer and creator of free tools"
+  },
+  "a11y": {
+    "pdf_preview": "PDF preview",
+    "image_preview": "Image preview",
+    "pdf_original": "Original PDF",
+    "pdf_translated": "Translated PDF",
+    "contact_form": "Contact form",
+    "contact_info": "Contact information",
+    "note_form": "Note form",
+    "breadcrumb": "Breadcrumb",
+    "testimonial_form": "Testimonial form",
+    "select_all_messages": "Select all messages"
   }
 }

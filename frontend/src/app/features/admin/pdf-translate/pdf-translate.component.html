@@ -265,7 +265,7 @@
           </div>
           <div class="pane-body pane-body--pdf">
             @if (originalPdfUrl(); as src) {
-              <iframe class="pdf-iframe" [src]="src" title="Original PDF"></iframe>
+              <iframe class="pdf-iframe" [src]="src" [attr.title]="'a11y.pdf_original' | translate"></iframe>
             } @else {
               <pre class="preview-text">{{ res.originalText }}</pre>
             }
@@ -283,7 +283,7 @@
           </div>
           <div class="pane-body pane-body--pdf">
             @if (translatedPdfUrl(); as src) {
-              <iframe class="pdf-iframe" [src]="src" title="Translated PDF"></iframe>
+              <iframe class="pdf-iframe" [src]="src" [attr.title]="'a11y.pdf_translated' | translate"></iframe>
             } @else {
               <pre class="preview-text">{{ res.translatedText }}</pre>
             }

@@ -9,7 +9,7 @@
     </div>
 
     <!-- Note Form (glass-card style) -->
-    <form [formGroup]="form" (ngSubmit)="submitNote()" class="notes-form-wrapper glass-card" novalidate aria-label="Note form">
+    <form [formGroup]="form" (ngSubmit)="submitNote()" class="notes-form-wrapper glass-card" novalidate [attr.aria-label]="'a11y.note_form' | translate">
       <div class="form-section">
         <h3 class="form-title">{{ 'notes.form.title' | translate }}</h3>
         <p class="form-description">{{ 'notes.form.description' | translate }}</p>

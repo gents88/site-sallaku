@@ -1091,7 +1091,8 @@
     "prev_slide": "Slide precedente",
     "next_slide": "Slide successiva",
     "seo_title": "Generatore di Presentazioni con AI",
-    "seo_description": "Generatore di presentazioni con AI: crea slide da un argomento in pochi secondi, con titoli, punti elenco e note del relatore. Da 5 a 20 slide, gratis."
+    "seo_description": "Generatore di presentazioni con AI: crea slide da un argomento in pochi secondi, con titoli, punti elenco e note del relatore. Da 5 a 20 slide, gratis.",
+    "topic_placeholder": "Es.  Il futuro delle energie rinnovabili: solare, eolico e idrogeno\nEs.  Strategie efficaci per guidare un team da remoto\nEs.  Costruire un business SaaS sostenibile nel 2026"
   },
   "ai_formatter": {
     "title": "Formattatore AI",
@@ -1986,7 +1987,23 @@
     "notify_label": "Quando esce, invia una newsletter agli iscritti",
     "scheduled_badge": "Programmato",
     "scheduled_msg": "Articolo programmato.",
-    "schedule_past": "Scegli una data e un'ora nel futuro."
+    "schedule_past": "Scegli una data e un'ora nel futuro.",
+    "pdf_upload": {
+      "step": "Passo 1",
+      "title": "Carica un PDF e genera una bozza",
+      "intro": "Scegli la lingua di uscita, carica un PDF e lascia che l'AI prepari una bozza di articolo da modificare prima di pubblicarla.",
+      "select": "Scegli il PDF",
+      "language": "Lingua",
+      "instructions": "Istruzioni facoltative per l'AI",
+      "instructions_ph": "Esempio: concentrati sugli spunti tecnici e mantieni un tono pratico.",
+      "uploading": "Caricamento del PDF…",
+      "generating": "PDF caricato. L'AI sta scrivendo l'articolo…",
+      "hint": "Formato accettato: PDF. Dimensione massima: {{max}} MB.",
+      "generate": "Genera la bozza",
+      "err_type": "Sono ammessi solo file PDF.",
+      "err_size": "Il file scelto supera {{max}} MB.",
+      "err_none": "Scegli un PDF prima di generare la bozza."
+    }
   },
   "privacy": {
     "title": "Privacy Policy",
@@ -4227,5 +4244,17 @@
     "headline_lead": "Creo esperienze",
     "headline_accent": "digitali",
     "h1_suffix": "sviluppatore Angular senior e creatore di strumenti gratuiti"
+  },
+  "a11y": {
+    "pdf_preview": "Anteprima del PDF",
+    "image_preview": "Anteprima dell'immagine",
+    "pdf_original": "PDF originale",
+    "pdf_translated": "PDF tradotto",
+    "contact_form": "Modulo di contatto",
+    "contact_info": "Informazioni di contatto",
+    "note_form": "Modulo per le note",
+    "breadcrumb": "Percorso di navigazione",
+    "testimonial_form": "Modulo per lasciare una testimonianza",
+    "select_all_messages": "Seleziona tutti i messaggi"
   }
 }

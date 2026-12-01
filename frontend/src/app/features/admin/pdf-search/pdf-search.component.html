@@ -391,7 +391,7 @@
                 <p>{{ 'pdf_search.preview_timeout' | translate }}</p>
               </div>
             } @else if (previewUrl(); as src) {
-              <iframe class="pdf-iframe" [src]="src" title="PDF preview" (load)="onPreviewLoaded()"></iframe>
+              <iframe class="pdf-iframe" [src]="src" [attr.title]="'a11y.pdf_preview' | translate" (load)="onPreviewLoaded()"></iframe>
             }
           }
         </div>
