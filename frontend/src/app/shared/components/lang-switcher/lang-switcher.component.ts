@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, HostListener, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService, Lang, SUPPORTED_LANGS } from '../../../core/services/language.service';
 import { LanguageSwitchService } from '../../../core/services/language-switch.service';
 
@@ -7,10 +8,10 @@ import { LanguageSwitchService } from '../../../core/services/language-switch.se
   selector: 'app-lang-switcher',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslateModule],
   template: `
     <div class="lang-switcher" [class.open]="open()">
-      <button class="lang-current" (click)="toggle()" [attr.aria-label]="'Change language'">
+      <button type="button" class="lang-current" (click)="toggle()" [attr.aria-label]="'lang_switcher.aria' | translate">
         <img class="lang-flag" [src]="'/flags/' + lang.current() + '.svg'" alt="" width="22" height="15" />
         <span class="lang-code">{{ lang.current() | uppercase }}</span>
         <i class="fas fa-chevron-down lang-arrow" aria-hidden="true"></i>
@@ -18,6 +19,7 @@ import { LanguageSwitchService } from '../../../core/services/language-switch.se
       <div class="lang-dropdown" role="menu">
         @for (opt of lang.supported; track opt.code) {
           <button
+            type="button"
             class="lang-option"
             [class.active]="lang.current() === opt.code"
             (click)="select(opt.code)"

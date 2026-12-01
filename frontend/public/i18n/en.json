@@ -21,6 +21,9 @@
     "main_aria": "Main navigation",
     "bottom_aria": "Quick navigation"
   },
+  "lang_switcher": {
+    "aria": "Change language"
+  },
   "sidebar": {
     "collapse_menu": "Collapse the sidebar",
     "expand_menu": "Expand the sidebar",
