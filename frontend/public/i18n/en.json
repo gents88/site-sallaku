@@ -4256,5 +4256,12 @@
     "breadcrumb": "Breadcrumb",
     "testimonial_form": "Testimonial form",
     "select_all_messages": "Select all messages"
+  },
+  "errors": {
+    "network": "No or unstable connection. Check your network and try again.",
+    "timeout": "The service took too long to respond. Try again shortly.",
+    "too_large": "The file is too large.",
+    "rate_limit": "Too many requests in a short time. Wait a minute and try again.",
+    "unavailable": "The service is not available right now. Try again shortly."
   }
 }

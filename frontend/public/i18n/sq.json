@@ -4256,5 +4256,12 @@
     "breadcrumb": "Rruga e navigimit",
     "testimonial_form": "Formulari i dëshmisë",
     "select_all_messages": "Zgjidh të gjitha mesazhet"
+  },
+  "errors": {
+    "network": "Pa lidhje ose lidhje e paqëndrueshme. Kontrollo rrjetin dhe provo përsëri.",
+    "timeout": "Shërbimi ka vonuar shumë për t'u përgjigjur. Provo përsëri pas pak.",
+    "too_large": "Skedari është shumë i madh.",
+    "rate_limit": "Shumë kërkesa në pak kohë. Prit një minutë dhe provo përsëri.",
+    "unavailable": "Shërbimi nuk është i disponueshëm tani. Provo përsëri pas pak."
   }
 }

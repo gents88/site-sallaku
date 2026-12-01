@@ -4256,5 +4256,12 @@
     "breadcrumb": "Ruta de navegación",
     "testimonial_form": "Formulario de testimonio",
     "select_all_messages": "Seleccionar todos los mensajes"
+  },
+  "errors": {
+    "network": "Sin conexión o conexión inestable. Revisa la red e inténtalo de nuevo.",
+    "timeout": "El servicio tardó demasiado en responder. Inténtalo de nuevo en breve.",
+    "too_large": "El archivo es demasiado grande.",
+    "rate_limit": "Demasiadas solicitudes en poco tiempo. Espera un minuto e inténtalo de nuevo.",
+    "unavailable": "El servicio no está disponible en este momento. Inténtalo de nuevo en breve."
   }
 }

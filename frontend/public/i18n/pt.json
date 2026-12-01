@@ -4256,5 +4256,12 @@
     "breadcrumb": "Caminho de navegação",
     "testimonial_form": "Formulário de testemunho",
     "select_all_messages": "Selecionar todas as mensagens"
+  },
+  "errors": {
+    "network": "Sem ligação ou ligação instável. Verifique a rede e tente novamente.",
+    "timeout": "O serviço demorou demasiado a responder. Tente novamente daqui a pouco.",
+    "too_large": "O ficheiro é demasiado grande.",
+    "rate_limit": "Demasiados pedidos em pouco tempo. Aguarde um minuto e tente novamente.",
+    "unavailable": "O serviço não está disponível neste momento. Tente novamente daqui a pouco."
   }
 }
