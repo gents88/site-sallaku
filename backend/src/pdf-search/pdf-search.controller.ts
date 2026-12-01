@@ -116,7 +116,7 @@ export class PdfSearchController {
     const query = (q ?? '').trim();
     if (query.length < 2) throw new BadRequestException('q must be at least 2 characters');
     if (query.length > 200) throw new BadRequestException('q must be at most 200 characters');
-    const results = await this.pdfSearchService.search(query);
+    const { results, failedSources } = await this.pdfSearchService.search(query);
 
     // Providers that serve their own PDF (Gutenberg) return a relative pdfUrl.
     // In sviluppo si risolve contro l'host della richiesta; in produzione
@@ -127,7 +127,7 @@ export class PdfSearchController {
       : `${req.protocol}://${req.get('host')}`;
     const resolved = results.map((r) => (r.pdfUrl.startsWith('/') ? { ...r, pdfUrl: `${base}${r.pdfUrl}` } : r));
 
-    return { results: resolved };
+    return { results: resolved, failedSources };
   }
 
   // ── GET /pdf-search/gutenberg/:id ─────────────────────────────────────

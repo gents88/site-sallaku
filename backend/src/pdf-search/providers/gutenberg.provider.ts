@@ -1,6 +1,6 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { DataConverter } from '../../conversion/converters/data.converter';
-import { PdfSearchProvider, PdfSearchResult } from '../interfaces/pdf-search-result.interface';
+import { PdfSearchContext, PdfSearchProvider, PdfSearchResult } from '../interfaces/pdf-search-result.interface';
 
 interface GutendexAuthor {
   name: string;
@@ -38,7 +38,7 @@ export class GutenbergProvider implements PdfSearchProvider {
 
   constructor(private readonly dataConverter: DataConverter) {}
 
-  async search(query: string, limit: number): Promise<PdfSearchResult[]> {
+  async search(query: string, limit: number, ctx?: PdfSearchContext): Promise<PdfSearchResult[]> {
     const params = new URLSearchParams({ search: query });
     try {
       const res = await fetch(`https://gutendex.com/books/?${params.toString()}`, {
@@ -46,6 +46,7 @@ export class GutenbergProvider implements PdfSearchProvider {
       });
       if (!res.ok) {
         this.logger.warn(`gutendex search ${res.status}`);
+        ctx?.onFailure();
         return [];
       }
       const data = (await res.json()) as { results?: GutendexBook[] };
@@ -56,6 +57,7 @@ export class GutenbergProvider implements PdfSearchProvider {
         .slice(0, limit);
     } catch (err) {
       this.logger.warn(`gutendex search failed: ${(err as Error).message}`);
+      ctx?.onFailure();
       return [];
     }
   }

@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { PdfSearchProvider, PdfSearchResult } from '../interfaces/pdf-search-result.interface';
+import { PdfSearchContext, PdfSearchProvider, PdfSearchResult } from '../interfaces/pdf-search-result.interface';
 
 interface EuropePmcResult {
   pmid?: string;
@@ -41,7 +41,7 @@ export class PmcProvider implements PdfSearchProvider {
   private readonly logger = new Logger(PmcProvider.name);
   private readonly verdicts = new Map<string, { ok: boolean; until: number }>();
 
-  async search(query: string, limit: number): Promise<PdfSearchResult[]> {
+  async search(query: string, limit: number, ctx?: PdfSearchContext): Promise<PdfSearchResult[]> {
     // Scoped to TITLE:(...), not a bare unqualified query: Europe PMC's
     // default query field matches across title/abstract/author/full text
     // combined, so an unqualified multi-word query loosely OR-matches any
@@ -63,6 +63,7 @@ export class PmcProvider implements PdfSearchProvider {
       });
       if (!res.ok) {
         this.logger.warn(`Europe PMC search ${res.status}`);
+        ctx?.onFailure();
         return [];
       }
       const data = (await res.json()) as EuropePmcResponse;
@@ -75,6 +76,7 @@ export class PmcProvider implements PdfSearchProvider {
       return results.filter((_, i) => available[i]);
     } catch (err) {
       this.logger.warn(`Europe PMC search failed: ${(err as Error).message}`);
+      ctx?.onFailure();
       return [];
     }
   }
