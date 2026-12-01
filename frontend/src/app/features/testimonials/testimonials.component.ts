@@ -13,6 +13,7 @@ import { linkedinProfileValidator, normalizeLinkedinProfileUrl } from '../../sha
 import { FocusFirstInvalidDirective } from '../../shared/directives/focus-first-invalid.directive';
 import { TurnstileWidgetComponent } from '../../shared/components/turnstile-widget/turnstile-widget.component';
 import { BreadcrumbComponent, BreadcrumbItem } from '../../shared/components/breadcrumb/breadcrumb.component';
+import { apiErrorText } from '../../shared/utils/api-error';
 
 const DATE_LOCALES: Record<string, string> = {
   it: 'it-IT',
@@ -175,10 +176,7 @@ export class TestimonialsComponent implements OnInit, AfterViewInit {
         },
         error: (error) => {
           this.submitting.set(false);
-          const rawMsg = error.error?.message;
-          const message = Array.isArray(rawMsg)
-            ? rawMsg.join(' ')
-            : rawMsg || this.translate.instant('testimonials.form.error_generic');
+          const message = apiErrorText(error, this.translate, 'testimonials.form.error_generic');
           this.snackbar.show(message, 'error');
         },
       });

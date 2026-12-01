@@ -35,6 +35,7 @@ import { SavedResultsService } from '../../../core/services/saved-results.servic
 import { AnalyticsTrackingService } from '../../../core/services/analytics-tracking.service';
 import { LabToolInfoComponent } from '../../../shared/components/lab-tool-info/lab-tool-info.component';
 import { LabInfoService } from '../../../shared/components/lab-tool-info/lab-info.service';
+import { apiErrorText } from '../../../shared/utils/api-error';
 
 type ViewMode = 'carousel' | 'grid';
 
@@ -206,8 +207,7 @@ export class AiPptComponent implements OnInit {
         this.analytics.trackClick('lab_tool', 'ai_ppt');
       },
       error: (err) => {
-        const msg = err?.error?.message ?? this.t.instant('ai_ppt.err_generic');
-        this.error.set(Array.isArray(msg) ? msg.join(' ') : msg);
+        this.error.set(apiErrorText(err, this.t, 'ai_ppt.err_generic'));
       },
     });
   }
@@ -283,10 +283,7 @@ export class AiPptComponent implements OnInit {
         },
         error: (err) => {
           this.saving.set(false);
-          const rawMsg = err?.error?.message;
-          this.saveError.set(
-            Array.isArray(rawMsg) ? rawMsg.join(' ') : rawMsg || this.t.instant('saved_results.save_error'),
-          );
+          this.saveError.set(apiErrorText(err, this.t, 'saved_results.save_error'));
           setTimeout(() => this.saveError.set(''), 3000);
         },
       });

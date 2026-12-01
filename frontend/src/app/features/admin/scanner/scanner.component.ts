@@ -15,6 +15,7 @@ import { TrackedRequest } from '../../../shared/utils/tracked-request';
 import { RequestProgressComponent } from '../../../shared/components/request-progress/request-progress.component';
 import { LabToolInfoComponent } from '../../../shared/components/lab-tool-info/lab-tool-info.component';
 import { LabInfoService } from '../../../shared/components/lab-tool-info/lab-info.service';
+import { apiErrorText } from '../../../shared/utils/api-error';
 
 type Filter = 'none' | 'grayscale' | 'bw' | 'enhance';
 
@@ -519,13 +520,9 @@ export class ScannerComponent implements OnInit, OnDestroy {
   }
 
   private ocrErrText(err: unknown): string {
-    const e = err as { status?: number; error?: { message?: string | string[] } };
-    if (e?.status === 429) return this.t.instant('ocr.err_rate_limit');
-    if (e?.status === 413) return this.t.instant('ocr.err_too_large');
-    const detail = e?.error?.message;
-    if (Array.isArray(detail)) return detail.join('; ');
-    if (typeof detail === 'string') return detail;
-    return this.t.instant('ocr.err_failed');
+    if ((err as { status?: number })?.status === 429) return this.t.instant('ocr.err_rate_limit');
+    if ((err as { status?: number })?.status === 413) return this.t.instant('ocr.err_too_large');
+    return apiErrorText(err, this.t, 'ocr.err_failed');
   }
 
   // ── Internals ────────────────────────────────────────────────────────

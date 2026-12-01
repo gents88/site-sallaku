@@ -4256,5 +4256,12 @@
     "breadcrumb": "Percorso di navigazione",
     "testimonial_form": "Modulo per lasciare una testimonianza",
     "select_all_messages": "Seleziona tutti i messaggi"
+  },
+  "errors": {
+    "network": "Connessione assente o instabile. Controlla la rete e riprova.",
+    "timeout": "Il servizio ha impiegato troppo tempo a rispondere. Riprova tra poco.",
+    "too_large": "Il file è troppo grande.",
+    "rate_limit": "Troppe richieste in poco tempo. Aspetta un minuto e riprova.",
+    "unavailable": "Il servizio non è disponibile in questo momento. Riprova tra poco."
   }
 }

@@ -41,6 +41,7 @@ import {
 } from '../../../core/services/pdf-translate.service';
 import { LabToolInfoComponent } from '../../../shared/components/lab-tool-info/lab-tool-info.component';
 import { LabInfoService } from '../../../shared/components/lab-tool-info/lab-info.service';
+import { apiErrorText } from '../../../shared/utils/api-error';
 
 type TranslationMode = 'high_fidelity' | 'standard';
 
@@ -318,8 +319,7 @@ export class PdfTranslateComponent implements OnInit, OnDestroy {
           this.analytics.trackClick('lab_tool', 'pdf_translate');
         },
         error: (err) => {
-          const rawMsg = err?.error?.message ?? err?.message;
-          this.error.set(Array.isArray(rawMsg) ? rawMsg.join(' ') : rawMsg || this.t.instant('pdf_translate.err_generic'));
+          this.error.set(apiErrorText(err, this.t, 'pdf_translate.err_generic'));
         },
       });
   }
@@ -399,10 +399,7 @@ export class PdfTranslateComponent implements OnInit, OnDestroy {
         },
         error: (err) => {
           this.saving.set(false);
-          const rawMsg = err?.error?.message;
-          this.saveError.set(
-            Array.isArray(rawMsg) ? rawMsg.join(' ') : rawMsg || this.t.instant('saved_results.save_error'),
-          );
+          this.saveError.set(apiErrorText(err, this.t, 'saved_results.save_error'));
           setTimeout(() => this.saveError.set(''), 3000);
         },
       });

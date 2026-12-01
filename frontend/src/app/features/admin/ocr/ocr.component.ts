@@ -16,6 +16,7 @@ import { SavedResultsService } from '../../../core/services/saved-results.servic
 import { AnalyticsTrackingService } from '../../../core/services/analytics-tracking.service';
 import { LabToolInfoComponent } from '../../../shared/components/lab-tool-info/lab-tool-info.component';
 import { LabInfoService } from '../../../shared/components/lab-tool-info/lab-info.service';
+import { apiErrorText } from '../../../shared/utils/api-error';
 
 type Status = 'idle' | 'preparing' | 'recognizing' | 'done' | 'error';
 
@@ -303,10 +304,7 @@ export class OcrComponent implements OnInit {
       },
       error: (err) => {
         this.saving.set(false);
-        const rawMsg = err?.error?.message;
-        this.saveError.set(
-          Array.isArray(rawMsg) ? rawMsg.join(' ') : rawMsg || this.t.instant('saved_results.save_error'),
-        );
+        this.saveError.set(apiErrorText(err, this.t, 'saved_results.save_error'));
         setTimeout(() => this.saveError.set(''), 3000);
       },
     });
@@ -516,12 +514,8 @@ export class OcrComponent implements OnInit {
   }
 
   private errText(err: unknown): string {
-    const e = err as { status?: number; error?: { message?: string | string[] } };
-    if (e?.status === 429) return this.t.instant('ocr.err_rate_limit');
-    if (e?.status === 413) return this.t.instant('ocr.err_too_large');
-    const detail = e?.error?.message;
-    if (Array.isArray(detail)) return detail.join('; ');
-    if (typeof detail === 'string') return detail;
-    return this.t.instant('ocr.err_failed');
+    if ((err as { status?: number })?.status === 429) return this.t.instant('ocr.err_rate_limit');
+    if ((err as { status?: number })?.status === 413) return this.t.instant('ocr.err_too_large');
+    return apiErrorText(err, this.t, 'ocr.err_failed');
   }
 }

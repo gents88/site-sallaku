@@ -499,16 +499,8 @@ export class ConvertComponent implements OnInit, OnDestroy {
     if (status === 413) return `❌ ${this.t.instant('convert.err_too_large')}`;
     if (status === 415) return `❌ ${this.t.instant('convert.err_unsupported')}`;
     if (err?.error instanceof Blob) {
-      err.error.text().then(text => {
-        try {
-          const parsed = JSON.parse(text) as { message?: string };
-          const detail = Array.isArray(parsed?.message) ? parsed.message.join('; ') : (parsed?.message ?? '');
-          if (detail) this.msg.set(`❌ ${detail}${label}`);
-        } catch { /* not JSON */ }
-      });
       return `❌ ${this.t.instant('convert.err_failed')}${label}`;
     }
-    if (typeof err?.error?.message === 'string') return `❌ ${err.error.message}${label}`;
     if (status === 400) return `❌ ${this.t.instant('convert.err_invalid')}${label}`;
     return `❌ ${this.t.instant('convert.err_failed')}${label}`;
   }

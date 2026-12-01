@@ -4256,5 +4256,12 @@
     "breadcrumb": "Fil d'Ariane",
     "testimonial_form": "Formulaire de témoignage",
     "select_all_messages": "Sélectionner tous les messages"
+  },
+  "errors": {
+    "network": "Connexion absente ou instable. Vérifiez votre réseau et réessayez.",
+    "timeout": "Le service a mis trop de temps à répondre. Réessayez dans un instant.",
+    "too_large": "Le fichier est trop volumineux.",
+    "rate_limit": "Trop de requêtes en peu de temps. Attendez une minute et réessayez.",
+    "unavailable": "Le service n'est pas disponible pour le moment. Réessayez dans un instant."
   }
 }

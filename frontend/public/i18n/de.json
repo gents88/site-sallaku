@@ -4256,5 +4256,12 @@
     "breadcrumb": "Brotkrümelnavigation",
     "testimonial_form": "Formular für Erfahrungsberichte",
     "select_all_messages": "Alle Nachrichten auswählen"
+  },
+  "errors": {
+    "network": "Keine oder instabile Verbindung. Prüfe dein Netzwerk und versuche es erneut.",
+    "timeout": "Der Dienst hat zu lange für die Antwort gebraucht. Versuche es gleich noch einmal.",
+    "too_large": "Die Datei ist zu groß.",
+    "rate_limit": "Zu viele Anfragen in kurzer Zeit. Warte eine Minute und versuche es erneut.",
+    "unavailable": "Der Dienst ist gerade nicht verfügbar. Versuche es gleich noch einmal."
   }
 }

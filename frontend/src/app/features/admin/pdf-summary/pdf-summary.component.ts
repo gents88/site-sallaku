@@ -25,6 +25,7 @@ import { AnalyticsTrackingService } from '../../../core/services/analytics-track
 import { AskDocumentComponent } from '../../../shared/components/ask-document/ask-document.component';
 import { LabToolInfoComponent } from '../../../shared/components/lab-tool-info/lab-tool-info.component';
 import { LabInfoService } from '../../../shared/components/lab-tool-info/lab-info.service';
+import { apiErrorText } from '../../../shared/utils/api-error';
 
 interface FileSummaryResult {
   title: string;
@@ -239,10 +240,7 @@ export class PdfSummaryComponent implements OnInit {
         },
         error: (err) => {
           this.saving.set(false);
-          const rawMsg = err?.error?.message;
-          this.saveError.set(
-            Array.isArray(rawMsg) ? rawMsg.join(' ') : rawMsg || this.t.instant('saved_results.save_error'),
-          );
+          this.saveError.set(apiErrorText(err, this.t, 'saved_results.save_error'));
           setTimeout(() => this.saveError.set(''), 3000);
         },
       });
@@ -288,9 +286,7 @@ export class PdfSummaryComponent implements OnInit {
         this.analytics.trackClick('lab_tool', 'pdf_summary');
       },
       error: (err) => {
-        const rawMsg = err?.error?.message ?? err?.message;
-        const msg = Array.isArray(rawMsg) ? rawMsg.join(' ') : rawMsg || this.t.instant('pdf_summary.err_generic');
-        this.error.set(msg);
+        this.error.set(apiErrorText(err, this.t, 'pdf_summary.err_generic'));
       },
     });
   }
