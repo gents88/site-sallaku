@@ -356,6 +356,35 @@ describe('PdfSearchComponent', () => {
       expect(blob.size).toBe(4);
     });
 
+    it('riusa il PDF già scaricato dal lettore invece di scaricarlo di nuovo', async () => {
+      configure();
+      const fixture = TestBed.createComponent(PdfSearchComponent);
+      fixture.detectChanges();
+      const result = makeResult({ id: 'ia-x' });
+      (fixture.componentInstance as unknown as { loadedBlob: { id: string; blob: Blob } }).loadedBlob =
+        { id: 'ia-x', blob: new Blob([new Uint8Array(7)], { type: 'application/pdf' }) };
+
+      fixture.componentInstance.saveToLibrary(result);
+      await flush();
+
+      expect(downloadBlobMock).not.toHaveBeenCalled();
+      expect(libraryMock.add.mock.calls[0][1].size).toBe(7);
+    });
+
+    it('per un altro risultato scarica comunque il file', async () => {
+      configure();
+      downloadBlobMock.mockReturnValue(of(new Blob([new Uint8Array(2)], { type: 'application/pdf' })));
+      const fixture = TestBed.createComponent(PdfSearchComponent);
+      fixture.detectChanges();
+      (fixture.componentInstance as unknown as { loadedBlob: { id: string; blob: Blob } }).loadedBlob =
+        { id: 'altro', blob: new Blob(['x']) };
+
+      fixture.componentInstance.saveToLibrary(makeResult({ id: 'ia-x' }));
+      await flush();
+
+      expect(downloadBlobMock).toHaveBeenCalledTimes(1);
+    });
+
     it('indicizza subito il testo, così il documento è cercabile senza altri passaggi', async () => {
       configure();
       downloadBlobMock.mockReturnValue(of(new Blob([new Uint8Array(4)], { type: 'application/pdf' })));

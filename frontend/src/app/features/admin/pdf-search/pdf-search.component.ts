@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { Subject, Subscription, of, switchMap, catchError, tap } from 'rxjs';
+import { Observable, Subject, Subscription, of, switchMap, catchError, tap } from 'rxjs';
 import { SeoService, SITE_ORIGIN } from '../../../core/services/seo.service';
 import { LanguageService, withLangPrefix } from '../../../core/services/language.service';
 import { BreadcrumbComponent, BreadcrumbItem } from '../../../shared/components/breadcrumb/breadcrumb.component';
@@ -199,6 +199,8 @@ export class PdfSearchComponent implements OnInit, OnDestroy {
   /** La pagina richiesta non si è riusciuta a disegnare. */
   readonly canvasPageError = signal(false);
   private readonly blankPages = new Set<string>();
+  /** Il PDF già scaricato dal lettore: Libreria e Workspace lo riusano invece di scaricarlo un'altra volta. */
+  private loadedBlob: { id: string; blob: Blob } | null = null;
   readonly zoomIndex = signal(DEFAULT_ZOOM_INDEX);
   readonly zoomPercent = computed(() => Math.round((ZOOM_LEVELS[this.zoomIndex()] / ZOOM_LEVELS[DEFAULT_ZOOM_INDEX]) * 100));
   readonly canZoomIn = computed(() => this.zoomIndex() < ZOOM_LEVELS.length - 1);
@@ -444,6 +446,7 @@ export class PdfSearchComponent implements OnInit, OnDestroy {
     this.pageCache.clear();
     this._revokeCanvasPage();
     this.blankPages.clear();
+    this.loadedBlob = null;
     this.canvasPageBlank.set(false);
     this.canvasPageError.set(false);
     const doc = this.pdfDoc;
@@ -609,6 +612,7 @@ export class PdfSearchComponent implements OnInit, OnDestroy {
     this.downloadSub = this.service.downloadBlob(result).subscribe({
       next: async (blob) => {
         try {
+          if (token === this.previewToken) this.loadedBlob = { id: result.id, blob };
           const buffer = await blob.arrayBuffer();
           const doc = await this.pdfjs.openDocument(buffer);
           // Nel frattempo l'utente ha chiuso la preview o aperto un altro risultato.
@@ -824,6 +828,14 @@ export class PdfSearchComponent implements OnInit, OnDestroy {
     return null;
   }
 
+  /** Il PDF di questo risultato: quello già scaricato dal lettore, altrimenti si scarica. */
+  private pdfBlob$(result: PdfSearchResult): Observable<Blob> {
+    return this.loadedBlob?.id === result.id ? of(this.loadedBlob.blob) : this.service.downloadBlob(result);
+  }
+
+  /** Avanzamento del download del lettore (0-100), o null se non è noto. */
+  readonly downloadPercent = computed(() => this.service.downloadProgress?.() ?? null);
+
   trackDownload(result: PdfSearchResult): void {
     this.analytics.trackClick('pdf_search_download', result.source, result.pdfUrl);
   }
@@ -831,7 +843,7 @@ export class PdfSearchComponent implements OnInit, OnDestroy {
   sendToWorkspace(result: PdfSearchResult): void {
     this.analytics.trackClick('pdf_search_workspace_send', result.source);
     this.sendingToWorkspace.set(true);
-    this.service.downloadBlob(result).subscribe({
+    this.pdfBlob$(result).subscribe({
       next: (blob) => {
         this.workspace.send({
           kind: 'file',
@@ -864,7 +876,7 @@ export class PdfSearchComponent implements OnInit, OnDestroy {
   saveToLibrary(result: PdfSearchResult): void {
     this.analytics.trackClick('pdf_search_library_save', result.source);
     this.savingToLibrary.set(true);
-    this.service.downloadBlob(result).subscribe({
+    this.pdfBlob$(result).subscribe({
       next: async (blob) => {
         try {
           await this.library.add(

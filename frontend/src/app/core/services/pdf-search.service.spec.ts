@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { HttpEventType, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { firstValueFrom } from 'rxjs';
 import { beforeEach, afterEach, describe, expect, it } from 'vitest';
@@ -86,5 +86,32 @@ describe('PdfSearchService', () => {
     req.flush(new Blob(['pdf-bytes']));
 
     await expect(promise).resolves.toBeInstanceOf(Blob);
+  });
+
+  describe('downloadBlob', () => {
+    it('emette solo il file a download finito e aggiorna l\'avanzamento durante il trasferimento', async () => {
+      const emitted: Blob[] = [];
+      service.downloadBlob(makeResult({ source: 'internet_archive' } as Partial<PdfSearchResult>)).subscribe((b) => emitted.push(b));
+
+      const req = httpMock.expectOne((r) => r.url.includes('/pdf-search/proxy'));
+      req.event({ type: HttpEventType.DownloadProgress, loaded: 25, total: 100 });
+      expect(service.downloadProgress()).toBe(25);
+      expect(emitted).toHaveLength(0);
+      req.event({ type: HttpEventType.DownloadProgress, loaded: 100, total: 100 });
+      expect(service.downloadProgress()).toBe(100);
+      req.flush(new Blob(['pdf'], { type: 'application/pdf' }));
+
+      expect(emitted).toHaveLength(1);
+      expect(emitted[0].size).toBe(3);
+      expect(service.downloadProgress()).toBeNull();
+    });
+
+    it('senza dimensione nota l\'avanzamento resta null', () => {
+      service.downloadBlob(makeResult({ source: 'internet_archive' } as Partial<PdfSearchResult>)).subscribe();
+      const req = httpMock.expectOne((r) => r.url.includes('/pdf-search/proxy'));
+      req.event({ type: HttpEventType.DownloadProgress, loaded: 500 });
+      expect(service.downloadProgress()).toBeNull();
+      req.flush(new Blob(['x']));
+    });
   });
 });
