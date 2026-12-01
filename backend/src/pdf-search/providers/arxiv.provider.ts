@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { PdfSearchProvider, PdfSearchResult } from '../interfaces/pdf-search-result.interface';
+import { PdfSearchContext, PdfSearchProvider, PdfSearchResult } from '../interfaces/pdf-search-result.interface';
 
 const ENTRY_RE = /<entry>([\s\S]*?)<\/entry>/g;
 const ID_RE = /<id>http:\/\/arxiv\.org\/abs\/([^<]+)<\/id>/;
@@ -30,7 +30,7 @@ export class ArxivProvider implements PdfSearchProvider {
   readonly source = 'arxiv' as const;
   private readonly logger = new Logger(ArxivProvider.name);
 
-  async search(query: string, limit: number): Promise<PdfSearchResult[]> {
+  async search(query: string, limit: number, ctx?: PdfSearchContext): Promise<PdfSearchResult[]> {
     // Quoted as a phrase, not `all:${query}` bare: arXiv splits an unquoted
     // multi-word value into an implicit OR of the individual terms (verified
     // live — search_query=all:piccolo principe silently becomes "all:piccolo
@@ -54,6 +54,7 @@ export class ArxivProvider implements PdfSearchProvider {
       });
       if (!res.ok) {
         this.logger.warn(`arxiv query ${res.status}`);
+        ctx?.onFailure();
         return [];
       }
       const xml = await res.text();
@@ -65,6 +66,7 @@ export class ArxivProvider implements PdfSearchProvider {
       return results;
     } catch (err) {
       this.logger.warn(`arxiv query failed: ${(err as Error).message}`);
+      ctx?.onFailure();
       return [];
     }
   }

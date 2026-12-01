@@ -5,14 +5,17 @@ import { FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { Subject, Subscription, of, switchMap, catchError, tap } from 'rxjs';
+import { Observable, Subject, Subscription, of, switchMap, catchError, tap } from 'rxjs';
 import { SeoService, SITE_ORIGIN } from '../../../core/services/seo.service';
 import { LanguageService, withLangPrefix } from '../../../core/services/language.service';
 import { BreadcrumbComponent, BreadcrumbItem } from '../../../shared/components/breadcrumb/breadcrumb.component';
 import { WorkspaceService } from '../../../core/services/workspace.service';
 import { AnalyticsTrackingService } from '../../../core/services/analytics-tracking.service';
 import { PdfjsService, PdfDocument } from '../../../core/services/pdfjs.service';
-import { PdfSearchService, PdfSearchResult, PdfSource } from '../../../core/services/pdf-search.service';
+import { PdfSearchService, PdfSearchResult, PdfSearchOutcome, PdfSource } from '../../../core/services/pdf-search.service';
+import { searchErrorKey } from './search-error';
+import { suggestQueries } from './no-results-tips';
+import { findPagesWithText, isDoubleTap, loadLastPage, loadOutlineEntries, OutlineEntry, pinchStep, saveLastPage, Tap } from './reader-tools';
 import { LibraryService } from '../../../core/services/library.service';
 import { LabToolInfoComponent } from '../../../shared/components/lab-tool-info/lab-tool-info.component';
 import { LabInfoService } from '../../../shared/components/lab-tool-info/lab-info.service';
@@ -20,6 +23,10 @@ import { LabInfoService } from '../../../shared/components/lab-tool-info/lab-inf
 const MOBILE_QUERY = '(max-width: 640px)';
 /** Quante pagine bianche iniziali il lettore salta da solo all'apertura. */
 const MAX_AUTO_SKIP_BLANK = 5;
+const SOURCE_NAMES: Record<PdfSource, string> = {
+  internet_archive: 'Internet Archive', gutenberg: 'Project Gutenberg', arxiv: 'arXiv',
+  pmc: 'PubMed Central', zenodo: 'Zenodo', wikimedia: 'Wikimedia Commons',
+};
 const BOOK_SOURCES: PdfSource[] = ['internet_archive', 'gutenberg', 'wikimedia'];
 const PAPER_SOURCES: PdfSource[] = ['arxiv', 'pmc', 'zenodo'];
 const RECENT_SEARCHES_KEY = 'pdf-search-recent-queries';
@@ -92,8 +99,21 @@ export class PdfSearchComponent implements OnInit, OnDestroy {
   breadcrumbItems: BreadcrumbItem[] = [];
 
   readonly query = signal('');
+  /** L'ultima ricerca lanciata (la casella può essere già stata modificata). */
+  readonly searchedQuery = signal('');
+  /** Ricerche alternative da proporre quando non c'è nessun risultato. */
+  readonly suggestions = computed(() => suggestQueries(this.searchedQuery()));
+
+  useSuggestion(q: string): void {
+    this.query.set(q);
+    this.search();
+  }
   readonly results = signal<PdfSearchResult[]>([]);
   readonly error = signal('');
+  /** Fonti che non hanno risposto all'ultima ricerca: si avvisa che l'elenco può essere incompleto. */
+  readonly failedSources = signal<PdfSource[]>([]);
+  /** Nomi delle fonti mancanti, da mostrare nell'avviso (nomi propri, non si traducono). */
+  readonly failedSourceNames = computed(() => this.failedSources().map((s) => SOURCE_NAMES[s] ?? s).join(', '));
   readonly hasSearched = signal(false);
   readonly selected = signal<PdfSearchResult | null>(null);
 
@@ -190,6 +210,8 @@ export class PdfSearchComponent implements OnInit, OnDestroy {
   /** La pagina richiesta non si è riusciuta a disegnare. */
   readonly canvasPageError = signal(false);
   private readonly blankPages = new Set<string>();
+  /** Il PDF già scaricato dal lettore: Libreria e Workspace lo riusano invece di scaricarlo un'altra volta. */
+  private loadedBlob: { id: string; blob: Blob } | null = null;
   readonly zoomIndex = signal(DEFAULT_ZOOM_INDEX);
   readonly zoomPercent = computed(() => Math.round((ZOOM_LEVELS[this.zoomIndex()] / ZOOM_LEVELS[DEFAULT_ZOOM_INDEX]) * 100));
   readonly canZoomIn = computed(() => this.zoomIndex() < ZOOM_LEVELS.length - 1);
@@ -252,20 +274,21 @@ export class PdfSearchComponent implements OnInit, OnDestroy {
         switchMap((q) =>
           this.searchCache(q).pipe(
             catchError((err) => {
-              const rawMsg = err?.error?.message;
-              const msg = Array.isArray(rawMsg) ? rawMsg.join(' ') : rawMsg || this.translate.instant('pdf_search.err_search');
-              this.error.set(msg);
+              // Mai il testo inglese del server: si traduce in base all'esito.
+              this.error.set(this.translate.instant(searchErrorKey(err)));
               this.results.set([]);
+              this.failedSources.set([]);
               return of(null);
             }),
           ),
         ),
         takeUntilDestroyed(),
       )
-      .subscribe((results) => {
-        if (results === null) return;
+      .subscribe((outcome) => {
+        if (outcome === null) return;
         this.error.set('');
-        this.results.set(results);
+        this.results.set(outcome.results);
+        this.failedSources.set(outcome.failedSources);
         // Se il filtro attivo resterebbe vuoto (es. "Paper" su una query di soli libri) si torna a "Tutti".
         if (this.sourceFilter() !== 'all' && this.sourceFilter() !== 'favorites' && this.displayResults().length === 0) {
           this.sourceFilter.set('all');
@@ -273,7 +296,7 @@ export class PdfSearchComponent implements OnInit, OnDestroy {
       });
   }
 
-  private readonly resultsCache = new Map<string, PdfSearchResult[]>();
+  private readonly resultsCache = new Map<string, PdfSearchOutcome>();
 
   private searchCache(q: string) {
     const key = q.trim().toLowerCase();
@@ -281,7 +304,8 @@ export class PdfSearchComponent implements OnInit, OnDestroy {
     if (hit) return of(hit);
     return this.service.search(q).pipe(
       tap((res) => {
-        if (res.length === 0) return;
+        // Si ricorda solo una risposta completa: con fonti mancanti il prossimo tentativo può andare meglio.
+        if (res.results.length === 0 || res.failedSources.length > 0) return;
         this.resultsCache.set(key, res);
         if (this.resultsCache.size > SEARCH_CACHE_MAX) {
           this.resultsCache.delete(this.resultsCache.keys().next().value as string);
@@ -433,6 +457,12 @@ export class PdfSearchComponent implements OnInit, OnDestroy {
     this.pageCache.clear();
     this._revokeCanvasPage();
     this.blankPages.clear();
+    this.loadedBlob = null;
+    this.outline.set([]);
+    this.textMatches.set([]);
+    this.textQuery.set('');
+    this.textSearchDone.set(false);
+    this.closeReaderPanel();
     this.canvasPageBlank.set(false);
     this.canvasPageError.set(false);
     const doc = this.pdfDoc;
@@ -525,6 +555,7 @@ export class PdfSearchComponent implements OnInit, OnDestroy {
   private runSearch(q: string): void {
     this.error.set('');
     this.hasSearched.set(true);
+    this.searchedQuery.set(q);
     this.selected.set(null);
     this._revokePreview();
     this.searchTrigger$.next(q);
@@ -598,12 +629,17 @@ export class PdfSearchComponent implements OnInit, OnDestroy {
     this.downloadSub = this.service.downloadBlob(result).subscribe({
       next: async (blob) => {
         try {
+          if (token === this.previewToken) this.loadedBlob = { id: result.id, blob };
           const buffer = await blob.arrayBuffer();
           const doc = await this.pdfjs.openDocument(buffer);
           // Nel frattempo l'utente ha chiuso la preview o aperto un altro risultato.
           if (token !== this.previewToken) { void doc.loadingTask?.destroy?.(); return; }
           this.pdfDoc = doc;
           this.canvasNumPages.set(doc.numPages);
+          // Si riparte dall'ultima pagina letta di questo documento (e allora non si saltano le pagine bianche).
+          const lastPage = loadLastPage(result.id);
+          if (lastPage > 1 && lastPage <= doc.numPages) { this.canvasPageNum.set(lastPage); this.autoSkipBlank = 0; }
+          void loadOutlineEntries(doc).then((entries) => { if (token === this.previewToken) this.outline.set(entries); });
           await this.renderCanvasPage();
         } catch {
           if (token === this.previewToken) this.canvasViewerFailed.set(true);
@@ -669,6 +705,8 @@ export class PdfSearchComponent implements OnInit, OnDestroy {
         return;
       }
       this.autoSkipBlank = 0;
+      const sel = this.selected();
+      if (sel) saveLastPage(sel.id, pageNum);
       this._pdfPageObjectUrl = url;
       this.canvasPageBlank.set(isBlank);
       this.canvasPageUrl.set(url);
@@ -813,6 +851,14 @@ export class PdfSearchComponent implements OnInit, OnDestroy {
     return null;
   }
 
+  /** Il PDF di questo risultato: quello già scaricato dal lettore, altrimenti si scarica. */
+  private pdfBlob$(result: PdfSearchResult): Observable<Blob> {
+    return this.loadedBlob?.id === result.id ? of(this.loadedBlob.blob) : this.service.downloadBlob(result);
+  }
+
+  /** Avanzamento del download del lettore (0-100), o null se non è noto. */
+  readonly downloadPercent = computed(() => this.service.downloadProgress?.() ?? null);
+
   trackDownload(result: PdfSearchResult): void {
     this.analytics.trackClick('pdf_search_download', result.source, result.pdfUrl);
   }
@@ -820,7 +866,7 @@ export class PdfSearchComponent implements OnInit, OnDestroy {
   sendToWorkspace(result: PdfSearchResult): void {
     this.analytics.trackClick('pdf_search_workspace_send', result.source);
     this.sendingToWorkspace.set(true);
-    this.service.downloadBlob(result).subscribe({
+    this.pdfBlob$(result).subscribe({
       next: (blob) => {
         this.workspace.send({
           kind: 'file',
@@ -853,7 +899,7 @@ export class PdfSearchComponent implements OnInit, OnDestroy {
   saveToLibrary(result: PdfSearchResult): void {
     this.analytics.trackClick('pdf_search_library_save', result.source);
     this.savingToLibrary.set(true);
-    this.service.downloadBlob(result).subscribe({
+    this.pdfBlob$(result).subscribe({
       next: async (blob) => {
         try {
           await this.library.add(
@@ -897,39 +943,155 @@ export class PdfSearchComponent implements OnInit, OnDestroy {
   }
 
   // ── Swipe sul viewer canvas (touch): scorri a sinistra = pagina successiva, a destra = precedente ──
+  // ── Strumenti di lettura: ricerca nel testo, indice, gesti ──────────────────
+  /** Pannello aperto sopra la pagina: ricerca nel testo oppure indice del documento. */
+  readonly readerPanel = signal<'none' | 'search' | 'outline'>('none');
+  readonly textQuery = signal('');
+  readonly textMatches = signal<number[]>([]);
+  readonly textMatchIndex = signal(0);
+  readonly textSearching = signal(false);
+  readonly textSearchDone = signal(false);
+  readonly outline = signal<OutlineEntry[]>([]);
+  private textSearchToken = 0;
+  private pinchStartDistance: number | null = null;
+  private lastTap: Tap | null = null;
+
+  toggleReaderPanel(panel: 'search' | 'outline'): void {
+    const opening = this.readerPanel() !== panel;
+    this.readerPanel.set(opening ? panel : 'none');
+    if (opening && panel === 'search') this.focusReaderSearch();
+  }
+
+  private focusReaderSearch(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    setTimeout(() => document.querySelector<HTMLInputElement>('.reader-search-row input')?.focus(), 0);
+  }
+
+  closeReaderPanel(): void {
+    this.readerPanel.set('none');
+    this.textSearchToken++;
+    this.textSearching.set(false);
+  }
+
+  /** Cerca il testo in tutto il PDF; la prima pagina trovata si apre subito, le altre si aggiungono man mano. */
+  async runTextSearch(): Promise<void> {
+    const doc = this.pdfDoc;
+    const q = this.textQuery().trim();
+    const token = ++this.textSearchToken;
+    this.textMatches.set([]);
+    this.textMatchIndex.set(0);
+    this.textSearchDone.set(false);
+    if (!doc || q.length < 2) { this.textSearching.set(false); return; }
+    this.textSearching.set(true);
+    await findPagesWithText(doc, q, {
+      shouldStop: () => token !== this.textSearchToken || doc !== this.pdfDoc,
+      onMatch: (page) => {
+        this.textMatches.update((m) => [...m, page]);
+        if (this.textMatches().length === 1) this.goToCanvasPage(page);
+      },
+    });
+    if (token !== this.textSearchToken) return;
+    this.textSearching.set(false);
+    this.textSearchDone.set(true);
+  }
+
+  stepTextMatch(delta: 1 | -1): void {
+    const matches = this.textMatches();
+    if (matches.length === 0) return;
+    const next = (this.textMatchIndex() + delta + matches.length) % matches.length;
+    this.textMatchIndex.set(next);
+    this.goToCanvasPage(matches[next]);
+  }
+
+  goToOutlineEntry(entry: OutlineEntry): void {
+    this.goToCanvasPage(entry.page);
+    this.closeReaderPanel();
+  }
+
+  resetZoom(): void {
+    if (this.zoomIndex() === DEFAULT_ZOOM_INDEX) return;
+    this.zoomIndex.set(DEFAULT_ZOOM_INDEX);
+    void this.renderCanvasPage();
+  }
+
   private swipeStart: { x: number; y: number } | null = null;
 
   onSwipeStart(e: TouchEvent): void {
-    // Più dita = pinch/zoom del browser, non un cambio pagina.
+    // Due dita = pizzica per zoomare (a livelli); una sola = possibile cambio pagina con lo swipe.
+    if (e.touches.length === 2) {
+      this.pinchStartDistance = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      this.swipeStart = null;
+      return;
+    }
     this.swipeStart = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
   }
 
+  onPinchMove(e: TouchEvent): void {
+    if (this.pinchStartDistance === null || e.touches.length !== 2) return;
+    const distance = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    const step = pinchStep(this.pinchStartDistance, distance);
+    if (step === 0) return;
+    // Un livello per gesto: si riparte da qui, così il pizzico continuo sale di un passo alla volta.
+    this.pinchStartDistance = distance;
+    if (step > 0) this.zoomIn(); else this.zoomOut();
+  }
+
   onSwipeEnd(e: TouchEvent): void {
+    if (e.touches.length < 2) this.pinchStartDistance = null;
     const start = this.swipeStart;
     this.swipeStart = null;
     if (!start || e.changedTouches.length !== 1) return;
-    // Con zoom oltre il 100% il gesto orizzontale serve a spostarsi dentro la pagina.
-    if (this.zoomIndex() > DEFAULT_ZOOM_INDEX) return;
     const dx = e.changedTouches[0].clientX - start.x;
     const dy = e.changedTouches[0].clientY - start.y;
+
+    // Doppio tocco: ingrandisce un livello, oppure torna al 100% se già ingrandito.
+    if (Math.abs(dx) < 10 && Math.abs(dy) < 10) {
+      const tap: Tap = { t: Date.now(), x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY };
+      if (isDoubleTap(this.lastTap, tap)) {
+        this.lastTap = null;
+        if (this.zoomIndex() > DEFAULT_ZOOM_INDEX) this.resetZoom(); else this.zoomIn();
+      } else {
+        this.lastTap = tap;
+      }
+      return;
+    }
+
+    // Con zoom oltre il 100% il gesto orizzontale serve a spostarsi dentro la pagina.
+    if (this.zoomIndex() > DEFAULT_ZOOM_INDEX) return;
     // Soglia minima e prevalenza dell'asse orizzontale: lo scroll verticale della pagina non deve cambiare pagina.
     if (Math.abs(dx) < SWIPE_MIN_PX || Math.abs(dx) < Math.abs(dy) * 1.5) return;
     if (dx < 0) this.nextCanvasPage(); else this.prevCanvasPage();
   }
 
-  /** ←/→ sfogliano le pagine del viewer canvas (se non si sta scrivendo in un campo). */
+  /**
+   * Tastiera nel lettore (se non si sta scrivendo in un campo): ←/→ e PagUp/PagGiù sfogliano, Home/Fine vanno a
+   * prima e ultima pagina, + e − zoom, 0 zoom normale, F schermo intero, / apre la ricerca nel testo.
+   */
   @HostListener('window:keydown', ['$event'])
   onKeydown(event: KeyboardEvent): void {
     if (!this.selected() || !this.useCanvasViewer() || this.canvasNumPages() === 0) return;
     const t = event.target as HTMLElement | null;
     if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA')) return;
-    if (event.key === 'ArrowRight') { event.preventDefault(); this.nextCanvasPage(); }
-    else if (event.key === 'ArrowLeft') { event.preventDefault(); this.prevCanvasPage(); }
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const act = (fn: () => void) => { event.preventDefault(); fn(); };
+    switch (event.key) {
+      case 'ArrowRight': case 'PageDown': act(() => this.nextCanvasPage()); break;
+      case 'ArrowLeft': case 'PageUp': act(() => this.prevCanvasPage()); break;
+      case 'Home': act(() => this.goToCanvasPage(1)); break;
+      case 'End': act(() => this.goToCanvasPage(this.canvasNumPages())); break;
+      case '+': case '=': act(() => this.zoomIn()); break;
+      case '-': case '_': act(() => this.zoomOut()); break;
+      case '0': act(() => this.resetZoom()); break;
+      case 'f': case 'F': act(() => this.toggleMaximize()); break;
+      case '/': act(() => { this.readerPanel.set('search'); this.focusReaderSearch(); }); break;
+    }
   }
 
   @HostListener('window:keydown.escape')
   onEscape(): void {
-    if (this.selected()) this.closePreview();
+    if (!this.selected()) return;
+    // Con un pannello aperto (ricerca o indice) Esc chiude prima quello.
+    if (this.readerPanel() !== 'none') this.closeReaderPanel(); else this.closePreview();
   }
 
   /** Focus trap manuale: Tab/Shift+Tab restano dentro la preview finché è aperta. */

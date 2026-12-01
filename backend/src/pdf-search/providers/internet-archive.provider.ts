@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { PdfSearchProvider, PdfSearchResult } from '../interfaces/pdf-search-result.interface';
+import { PdfSearchContext, PdfSearchProvider, PdfSearchResult } from '../interfaces/pdf-search-result.interface';
 
 interface IaDoc {
   identifier: string;
@@ -34,7 +34,7 @@ export class InternetArchiveProvider implements PdfSearchProvider {
   readonly source = 'internet_archive' as const;
   private readonly logger = new Logger(InternetArchiveProvider.name);
 
-  async search(query: string, limit: number): Promise<PdfSearchResult[]> {
+  async search(query: string, limit: number, ctx?: PdfSearchContext): Promise<PdfSearchResult[]> {
     const params = new URLSearchParams({
       q: `title:(${query}) AND mediatype:(texts) AND format:(PDF)`,
       output: 'json',
@@ -54,12 +54,14 @@ export class InternetArchiveProvider implements PdfSearchProvider {
       });
       if (!res.ok) {
         this.logger.warn(`advancedsearch ${res.status}`);
+        ctx?.onFailure();
         return [];
       }
       const data = (await res.json()) as { response?: { docs?: IaDoc[] } };
       docs = data.response?.docs ?? [];
     } catch (err) {
       this.logger.warn(`advancedsearch failed: ${(err as Error).message}`);
+      ctx?.onFailure();
       return [];
     }
 

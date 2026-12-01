@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { PdfSearchProvider, PdfSearchResult } from '../interfaces/pdf-search-result.interface';
+import { PdfSearchContext, PdfSearchProvider, PdfSearchResult } from '../interfaces/pdf-search-result.interface';
 
 interface ZenodoFile {
   key?: string;
@@ -45,7 +45,7 @@ export class ZenodoProvider implements PdfSearchProvider {
   readonly source = 'zenodo' as const;
   private readonly logger = new Logger(ZenodoProvider.name);
 
-  async search(query: string, limit: number): Promise<PdfSearchResult[]> {
+  async search(query: string, limit: number, ctx?: PdfSearchContext): Promise<PdfSearchResult[]> {
     const params = new URLSearchParams({
       q: query,
       type: 'publication',
@@ -62,6 +62,7 @@ export class ZenodoProvider implements PdfSearchProvider {
       });
       if (!res.ok) {
         this.logger.warn(`Zenodo search ${res.status}`);
+        ctx?.onFailure();
         return [];
       }
       const data = (await res.json()) as ZenodoResponse;
@@ -70,6 +71,7 @@ export class ZenodoProvider implements PdfSearchProvider {
         .filter((r): r is PdfSearchResult => r !== null);
     } catch (err) {
       this.logger.warn(`Zenodo search failed: ${(err as Error).message}`);
+      ctx?.onFailure();
       return [];
     }
   }
