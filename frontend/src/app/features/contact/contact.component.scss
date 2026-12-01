@@ -336,3 +336,10 @@ textarea.field-input {
   border-radius: 12px;
   font-size: 0.95rem;
 }
+
+/* Schermi touch: campi, casella del consenso e collegamenti di contatto da almeno 44 px */
+@media (pointer: coarse) {
+  .field-input { min-height: 44px; }
+  .field-checkbox { min-height: 44px; align-items: center; }
+  .contact-link__value { display: inline-block; padding-block: 10px; }
+}
