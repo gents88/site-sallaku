@@ -152,6 +152,19 @@
         <div class="state-icon">🕵️</div>
         <h2>{{ 'pdf_search.no_results_title' | translate }}</h2>
         <p>{{ 'pdf_search.no_results_subtitle' | translate }}</p>
+        @if (suggestions().length > 0) {
+          <p class="suggest-label">{{ 'pdf_search.no_results_try' | translate }}</p>
+          <div class="suggest-list">
+            @for (q of suggestions(); track q) {
+              <button type="button" class="suggest-chip" (click)="useSuggestion(q)">{{ q }}</button>
+            }
+          </div>
+        }
+        <ul class="no-results-tips">
+          <li>{{ 'pdf_search.no_results_tip_author' | translate }}</li>
+          <li>{{ 'pdf_search.no_results_tip_lang' | translate }}</li>
+          <li>{{ 'pdf_search.no_results_tip_old' | translate }}</li>
+        </ul>
       </div>
     }
 

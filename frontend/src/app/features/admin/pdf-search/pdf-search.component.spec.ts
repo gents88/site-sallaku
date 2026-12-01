@@ -519,6 +519,18 @@ describe('PdfSearchComponent', () => {
       expect(component.failedSources()).toEqual([]);
     });
 
+    it('senza risultati propone ricerche alternative, e un clic le lancia', () => {
+      configure();
+      const component = TestBed.createComponent(PdfSearchComponent).componentInstance;
+      component.query.set('il piccolo principe edizione');
+      component.search();
+      expect(component.suggestions()).toEqual(['il piccolo', 'il piccolo principe']);
+
+      component.useSuggestion('il piccolo');
+      expect(component.query()).toBe('il piccolo');
+      expect(searchMock).toHaveBeenLastCalledWith('il piccolo');
+    });
+
     it('goToCanvasPage limita il valore al numero di pagine', () => {
       configure();
       const component = TestBed.createComponent(PdfSearchComponent).componentInstance;

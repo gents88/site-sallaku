@@ -14,6 +14,7 @@ import { AnalyticsTrackingService } from '../../../core/services/analytics-track
 import { PdfjsService, PdfDocument } from '../../../core/services/pdfjs.service';
 import { PdfSearchService, PdfSearchResult, PdfSearchOutcome, PdfSource } from '../../../core/services/pdf-search.service';
 import { searchErrorKey } from './search-error';
+import { suggestQueries } from './no-results-tips';
 import { LibraryService } from '../../../core/services/library.service';
 import { LabToolInfoComponent } from '../../../shared/components/lab-tool-info/lab-tool-info.component';
 import { LabInfoService } from '../../../shared/components/lab-tool-info/lab-info.service';
@@ -97,6 +98,15 @@ export class PdfSearchComponent implements OnInit, OnDestroy {
   breadcrumbItems: BreadcrumbItem[] = [];
 
   readonly query = signal('');
+  /** L'ultima ricerca lanciata (la casella può essere già stata modificata). */
+  readonly searchedQuery = signal('');
+  /** Ricerche alternative da proporre quando non c'è nessun risultato. */
+  readonly suggestions = computed(() => suggestQueries(this.searchedQuery()));
+
+  useSuggestion(q: string): void {
+    this.query.set(q);
+    this.search();
+  }
   readonly results = signal<PdfSearchResult[]>([]);
   readonly error = signal('');
   /** Fonti che non hanno risposto all'ultima ricerca: si avvisa che l'elenco può essere incompleto. */
@@ -539,6 +549,7 @@ export class PdfSearchComponent implements OnInit, OnDestroy {
   private runSearch(q: string): void {
     this.error.set('');
     this.hasSearched.set(true);
+    this.searchedQuery.set(q);
     this.selected.set(null);
     this._revokePreview();
     this.searchTrigger$.next(q);
