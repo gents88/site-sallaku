@@ -20,7 +20,7 @@
     </button>
 
     <!-- Logo -->
-    <a [routerLink]="'/homepage' | langUrl" class="nav-logo" (click)="closeMenu()">
+    <a [routerLink]="'/' | langUrl" class="nav-logo" (click)="closeMenu()">
       <img class="logo-mark" src="/favicon.svg" width="38" height="38" alt="GS" />
     </a>
 
@@ -85,7 +85,7 @@
      nuovo containing block e questo elemento position:fixed si ancorerebbe
      al fondo della navbar invece che al fondo reale della viewport. -->
 <nav class="bottom-tabbar" [attr.aria-label]="'nav.bottom_aria' | translate">
-    <a [routerLink]="'/homepage' | langUrl"
+    <a [routerLink]="'/' | langUrl"
        class="tab-item"
        [class.active]="activeBottomTab() === 'home'"
        (click)="closeMenu()">

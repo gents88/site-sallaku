@@ -110,6 +110,30 @@
   RewriteRule ^fr/blog/case-study-crisi-indicizzazione-seo-angular-produzione/?$ /fr/blog/pourquoi-mon-blog-angulaire-nest-pas-indexe-par-google-et-comment-je-lai-corrige [R=301,L]
   RewriteRule ^de/blog/case-study-crisi-indicizzazione-seo-angular-produzione/?$ /de/blog/warum-mein-angular-blog-nicht-von-google-indiziert-wird-und-wie-ich-das-problem-behoben-habe [R=301,L]
 
+  # @alias-urls:begin
+  # ── Indirizzi doppi che Search Console elenca come "pagina alternativa con canonical" ──
+  # /homepage e /<lingua>/homepage sono la home: 301 a / e a /<lingua> (la home si serve da /, vedi sotto).
+  # Solo per richieste vere del browser (THE_REQUEST) e senza query string, così la riscrittura interna
+  # verso homepage/index.html non può mai riattivare la regola.
+  RewriteCond %{THE_REQUEST} ^[A-Z]+\s/(?:(?:en|sq|es|pt|fr|de)/)?homepage/?\s
+  RewriteCond %{QUERY_STRING} ^$
+  RewriteRule ^(?:(en|sq|es|pt|fr|de)/)?homepage/?$ /$1 [R=301,L]
+
+  # ?lang=xx: vecchi indirizzi con la lingua nella query; oggi la lingua è nel percorso (/en/..., italiano senza prefisso).
+  # Si reindirizza solo se la query è esattamente lang=xx (niente altri parametri) e mai per /api.
+  # Già con prefisso di lingua, o italiano: si toglie solo la query. Altrimenti si aggiunge il prefisso.
+  RewriteCond %{QUERY_STRING} ^lang=(?:it|en|sq|es|pt|fr|de)$
+  RewriteRule ^((?:en|sq|es|pt|fr|de)(?:/.*)?)$ /$1? [R=301,L]
+  RewriteCond %{QUERY_STRING} ^lang=it$
+  RewriteRule ^(?!api/|socket\.io/)(.+)$ /$1? [R=301,L]
+  RewriteCond %{QUERY_STRING} ^lang=it$
+  RewriteRule ^$ /? [R=301,L]
+  RewriteCond %{QUERY_STRING} ^lang=(en|sq|es|pt|fr|de)$
+  RewriteRule ^$ /%1? [R=301,L]
+  RewriteCond %{QUERY_STRING} ^lang=(en|sq|es|pt|fr|de)$
+  RewriteRule ^(?!api/|socket\.io/)(.+)$ /%1/$1? [R=301,L]
+  # @alias-urls:end
+
   # Indirizzi "alias" degli articoli: lo slug italiano sotto il prefisso di una lingua
   # (/pt/blog/<slug-italiano>) porta con un 301 allo slug di quella lingua. Le regole le genera la
   # build (scripts/blog-redirects.js) dagli articoli pubblicati; vanno prima di quelle che servono
