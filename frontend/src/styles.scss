@@ -1142,3 +1142,25 @@ body.pdf-reader-max .bottom-tabbar { display: none !important; }
   }
   .cbtn, .footer-legal__cookie-btn { min-height: 44px !important; }
 }
+
+/* ── Aree di tocco da 44 px nelle pagine degli strumenti e nei moduli (solo su schermi touch) ───────────────
+   Regole per pagina (selettore del componente + classe) per non toccare i pulsanti piccoli dell'area admin. */
+@media (pointer: coarse) {
+  app-pdf-summary .lang-select,
+  app-qr-code summary, app-qr-code .link-btn,
+  app-ocr .sel, app-ocr .btn, app-scanner .btn,
+  app-pdf-search .search-input, app-pdf-search .search-btn, app-pdf-search summary,
+  app-library .btn-primary, app-library .btn-ghost, app-library .title-filter, app-library .sort-select,
+  app-ai-formatter .doc-type-btn, app-ai-formatter .btn-sample, app-ai-formatter .btn-format,
+  app-pdf-translate .lang-btn, app-ai-ppt .btn-sample-topic, app-my-saved-results .btn-primary,
+  app-testimonials .field-input, app-blog-list input, app-blog-list .mat-mdc-button,
+  app-sample-file-button .sfb, app-newsletter-signup button, app-newsletter-signup input {
+    min-height: 44px !important;
+  }
+  app-home .about-origin a { display: inline-block; padding-block: 12px; }
+  app-pdf-translate .lang-btn, app-qr-code .link-btn { min-width: 44px !important; }
+  app-rating-stars .star {
+    min-width: 44px !important; min-height: 44px !important;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+}

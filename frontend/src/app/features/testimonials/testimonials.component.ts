@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, AfterViewInit, ElementRef, inject, signal, PLATFORM_ID } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, AfterViewInit, OnDestroy, ElementRef, inject, signal, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -33,7 +33,7 @@ const DATE_LOCALES: Record<string, string> = {
   templateUrl: './testimonials.component.html',
   styleUrls: ['./testimonials.component.scss'],
 })
-export class TestimonialsComponent implements OnInit, AfterViewInit {
+export class TestimonialsComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly platformId = inject(PLATFORM_ID);
   breadcrumbItems: BreadcrumbItem[] = [];
 
@@ -76,6 +76,12 @@ export class TestimonialsComponent implements OnInit, AfterViewInit {
     this.load();
   }
 
+  private revealObserver: IntersectionObserver | null = null;
+
+  ngOnDestroy(): void {
+    this.revealObserver?.disconnect();
+  }
+
   ngAfterViewInit(): void {
     if (!isPlatformBrowser(this.platformId)) return;
     const observer = new IntersectionObserver(
@@ -88,6 +94,7 @@ export class TestimonialsComponent implements OnInit, AfterViewInit {
         }),
       { threshold: 0.12 },
     );
+    this.revealObserver = observer;
     this.el.nativeElement.querySelectorAll('.reveal').forEach((el: Element) => observer.observe(el));
   }
 
