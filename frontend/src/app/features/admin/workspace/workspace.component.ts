@@ -7,6 +7,7 @@ import { LanguageService, withLangPrefix } from '../../../core/services/language
 import { BreadcrumbComponent, BreadcrumbItem } from '../../../shared/components/breadcrumb/breadcrumb.component';
 import { LabToolInfoComponent } from '../../../shared/components/lab-tool-info/lab-tool-info.component';
 import { WorkspaceService, WorkspaceKind } from '../../../core/services/workspace.service';
+import { downloadBlob } from '../../../shared/utils/download-blob';
 
 interface ToolLink {
   id: string;
@@ -109,20 +110,9 @@ export class WorkspaceComponent implements OnInit {
     const item = this.workspace.peek();
     if (!item) return;
     if (item.kind === 'file' && item.blob) {
-      const a = Object.assign(document.createElement('a'), {
-        href: URL.createObjectURL(item.blob),
-        download: item.filename,
-      });
-      a.click();
-      URL.revokeObjectURL(a.href);
+      downloadBlob(item.blob, item.filename);
     } else if (item.kind === 'text' && item.text) {
-      const blob = new Blob([item.text], { type: 'text/plain;charset=utf-8' });
-      const a = Object.assign(document.createElement('a'), {
-        href: URL.createObjectURL(blob),
-        download: item.filename,
-      });
-      a.click();
-      URL.revokeObjectURL(a.href);
+      downloadBlob(new Blob([item.text], { type: 'text/plain;charset=utf-8' }), item.filename);
     } else {
       return;
     }
