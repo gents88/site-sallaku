@@ -128,7 +128,7 @@
         <mat-icon class="empty-icon">search_off</mat-icon>
         <h3 class="empty-title">{{ 'blog.empty.title' | translate }}</h3>
         <p class="empty-message">{{ 'blog.empty.message' | translate }}</p>
-        <button class="btn btn-ghost" (click)="clearFilters()">
+        <button type="button" class="btn btn-ghost" (click)="clearFilters()">
           <mat-icon>refresh</mat-icon> {{ 'blog.empty.reset' | translate }}
         </button>
       </div>
@@ -136,7 +136,7 @@
 
     @if (hasMore) {
       <div class="load-more-wrap">
-        <button class="btn btn-outline load-more-btn" (click)="loadMore()">
+        <button type="button" class="btn btn-outline load-more-btn" (click)="loadMore()">
           {{ 'blog.loadMore' | translate }}
           <mat-icon>expand_more</mat-icon>
         </button>

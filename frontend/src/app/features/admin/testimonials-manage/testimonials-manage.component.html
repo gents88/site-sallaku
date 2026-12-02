@@ -76,10 +76,10 @@
                 <textarea class="testimonial-row__edit-input" rows="3" minlength="10" maxlength="600"
                           [(ngModel)]="editDraft"></textarea>
                 <div class="testimonial-row__edit-actions">
-                  <button mat-button [disabled]="actioningId === item.id" (click)="cancelEdit()">
+                  <button type="button" mat-button [disabled]="actioningId === item.id" (click)="cancelEdit()">
                     {{ 'common.cancel' | translate }}
                   </button>
-                  <button mat-flat-button color="primary"
+                  <button type="button" mat-flat-button color="primary"
                           [disabled]="actioningId === item.id || editDraft.trim().length < 10"
                           (click)="saveEdit(item)">
                     {{ 'common.save' | translate }}
@@ -93,43 +93,43 @@
 
           <div class="testimonial-row__actions">
             @if (!item.isSpam && editingId !== item.id) {
-              <button mat-icon-button [disabled]="actioningId === item.id"
+              <button type="button" mat-icon-button [disabled]="actioningId === item.id"
                       (click)="startEdit(item)" [attr.title]="'testimonials_manage.edit_content' | translate">
                 <mat-icon>edit</mat-icon>
               </button>
             }
             @if (!item.isApproved || item.isSpam) {
-              <button mat-icon-button color="primary" [disabled]="actioningId === item.id"
+              <button type="button" mat-icon-button color="primary" [disabled]="actioningId === item.id"
                       (click)="approve(item)" [attr.title]="'testimonials_manage.approve' | translate">
                 <mat-icon>check_circle</mat-icon>
               </button>
             }
             @if (item.isApproved) {
-              <button mat-icon-button [disabled]="actioningId === item.id"
+              <button type="button" mat-icon-button [disabled]="actioningId === item.id"
                       (click)="reject(item)" [attr.title]="'testimonials_manage.reject' | translate">
                 <mat-icon>unpublished</mat-icon>
               </button>
             }
             @if (item.isApproved && !item.isSpam) {
-              <button mat-icon-button [color]="item.featured ? 'accent' : ''" [disabled]="actioningId === item.id"
+              <button type="button" mat-icon-button [color]="item.featured ? 'accent' : ''" [disabled]="actioningId === item.id"
                       (click)="toggleFeatured(item)" [attr.title]="'testimonials_manage.toggle_featured' | translate">
                 <mat-icon>{{ item.featured ? 'star' : 'star_border' }}</mat-icon>
               </button>
             }
             @if (!item.isSpam) {
-              <button mat-stroked-button class="verify-btn" [disabled]="actioningId === item.id"
+              <button type="button" mat-stroked-button class="verify-btn" [disabled]="actioningId === item.id"
                       (click)="toggleVerified(item)"
                       [matTooltip]="'testimonials_manage.verify_tooltip' | translate">
                 {{ (item.verified ? 'testimonials_manage.unverify' : 'testimonials_manage.verify') | translate }}
               </button>
             }
             @if (!item.isSpam) {
-              <button mat-icon-button [disabled]="actioningId === item.id"
+              <button type="button" mat-icon-button [disabled]="actioningId === item.id"
                       (click)="markSpam(item)" [attr.title]="'testimonials_manage.mark_spam' | translate">
                 <mat-icon>report</mat-icon>
               </button>
             }
-            <button mat-icon-button color="warn" [disabled]="actioningId === item.id"
+            <button type="button" mat-icon-button color="warn" [disabled]="actioningId === item.id"
                     (click)="delete(item)" [attr.title]="'common.delete' | translate">
               <mat-icon>delete</mat-icon>
             </button>
@@ -139,11 +139,11 @@
     </div>
 
     <div class="pagination">
-      <button mat-button [disabled]="skip === 0" (click)="prevPage()">
+      <button type="button" mat-button [disabled]="skip === 0" (click)="prevPage()">
         <mat-icon>chevron_left</mat-icon> {{ 'testimonials_manage.prev_page' | translate }}
       </button>
       <span class="pagination__info">{{ skip + 1 }}–{{ skip + testimonials.length }} / {{ total }}</span>
-      <button mat-button [disabled]="skip + testimonials.length >= total" (click)="nextPage()">
+      <button type="button" mat-button [disabled]="skip + testimonials.length >= total" (click)="nextPage()">
         {{ 'testimonials_manage.next_page' | translate }} <mat-icon>chevron_right</mat-icon>
       </button>
     </div>

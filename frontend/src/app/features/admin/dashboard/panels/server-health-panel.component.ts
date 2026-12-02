@@ -3,13 +3,8 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 import { ServerHealth } from '../admin-dashboard.service';
 
-export function formatBytes(bytes: number): string {
-  if (!bytes) return '0 B';
-  const units = ['B', 'KB', 'MB', 'GB'];
-  const i = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
-  const v = bytes / 1024 ** i;
-  return `${v >= 10 || i === 0 ? Math.round(v) : v.toFixed(1)} ${units[i]}`;
-}
+import { formatBytes } from '../../../../shared/utils/format-bytes';
+export { formatBytes };
 
 export function runBadge(conclusion: string | null | undefined): 'ok' | 'warn' | 'bad' {
   if (conclusion === 'success') return 'ok';

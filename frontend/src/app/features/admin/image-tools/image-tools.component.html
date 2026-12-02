@@ -63,7 +63,7 @@
       <div class="opts">
         <label class="opt">
           <span class="opt-label">{{ 'image_tools.size_label' | translate }}</span>
-          <select class="select" [disabled]="working()" (change)="setMaxSide($any($event.target).value)">
+          <select class="select" [disabled]="working()" (change)="setMaxSide(val($event))">
             @for (s of sizePresets; track s) {
               <option [value]="sizeValue(s)" [selected]="maxSide() === s">{{ s === null ? ('image_tools.size_original' | translate) : (s + ' px') }}</option>
             }
@@ -72,7 +72,7 @@
         @if (lossy()) {
           <label class="opt opt--grow">
             <span class="opt-label">{{ 'image_tools.quality_label' | translate }}: <strong>{{ qualityPct() }}%</strong></span>
-            <input class="range" type="range" min="30" max="100" step="5" [value]="quality() * 100" [disabled]="working()" (input)="setQuality($any($event.target).value)">
+            <input class="range" type="range" min="30" max="100" step="5" [value]="quality() * 100" [disabled]="working()" (input)="setQuality(val($event))">
           </label>
         }
       </div>

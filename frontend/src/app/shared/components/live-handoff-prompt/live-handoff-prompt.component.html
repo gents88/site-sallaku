@@ -1,6 +1,6 @@
 @if (showBanner) {
   <div class="lhp-banner" role="region" [attr.aria-label]="'live_handoff.prompt_title' | translate">
-    <button
+    <button type="button"
       class="lhp-banner__close"
       (click)="decline.emit()"
       [attr.aria-label]="'live_handoff.dismiss' | translate"
@@ -13,10 +13,10 @@
     <div class="lhp-banner__body">
       <p class="lhp-banner__text">{{ 'live_handoff.prompt_title' | translate }}</p>
       <div class="lhp-banner__actions">
-        <button class="lhp-btn lhp-btn--primary" (click)="accept.emit()">
+        <button type="button" class="lhp-btn lhp-btn--primary" (click)="accept.emit()">
           {{ 'live_handoff.accept' | translate }}
         </button>
-        <button class="lhp-btn lhp-btn--secondary" (click)="decline.emit()">
+        <button type="button" class="lhp-btn lhp-btn--secondary" (click)="decline.emit()">
           {{ 'live_handoff.decline' | translate }}
         </button>
       </div>
@@ -25,7 +25,7 @@
 }
 
 @if (showPill) {
-  <button
+  <button type="button"
     class="lhp-pill"
     [class.lhp-pill--waiting]="isWaiting"
     (click)="onPillClick()"

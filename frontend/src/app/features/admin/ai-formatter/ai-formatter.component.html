@@ -19,10 +19,10 @@
       </p>
 
       <div class="hero-actions">
-        <button class="btn-primary hero-cta" (click)="scrollToFormatter()">
+        <button type="button" class="btn-primary hero-cta" (click)="scrollToFormatter()">
           {{ 'ai_formatter.cta_primary' | translate }}
         </button>
-        <button class="btn-ghost" (click)="useSampleText(); scrollToFormatter()">
+        <button type="button" class="btn-ghost" (click)="useSampleText(); scrollToFormatter()">
           {{ 'ai_formatter.cta_demo' | translate }}
         </button>
       </div>
@@ -69,7 +69,7 @@
     <!-- Doc type selector -->
     <div class="doc-type-selector">
       @for (type of docTypes; track type.value) {
-        <button
+        <button type="button"
           class="doc-type-btn"
           [class.active]="selectedDocType() === type.value"
           (click)="setDocType(type.value)"
@@ -156,15 +156,15 @@
         <app-ai-quota />
       <app-offline-tool-hint />
         <div class="input-actions">
-          <button class="btn-sample" (click)="useSampleText()" [disabled]="loading()">
+          <button type="button" class="btn-sample" (click)="useSampleText()" [disabled]="loading()">
             {{ 'ai_formatter.btn_sample' | translate }}
           </button>
           @if (text()) {
-            <button class="btn-clear" (click)="clearAll()" [disabled]="loading()">
+            <button type="button" class="btn-clear" (click)="clearAll()" [disabled]="loading()">
               {{ 'ai_formatter.btn_clear' | translate }}
             </button>
           }
-          <button
+          <button type="button"
             class="btn-format"
             [class.is-loading]="loading()"
             [disabled]="!text() || loading() || !network.online()"
@@ -186,24 +186,24 @@
           @if (result()) {
             <div class="output-controls">
               <div class="view-toggle">
-                <button
+                <button type="button"
                   [class.active]="viewMode() === 'formatted'"
                   (click)="setViewMode('formatted')">
                   {{ 'ai_formatter.view_formatted' | translate }}
                 </button>
-                <button
+                <button type="button"
                   [class.active]="viewMode() === 'raw'"
                   (click)="setViewMode('raw')">
                   {{ 'ai_formatter.view_markdown' | translate }}
                 </button>
               </div>
-              <button class="btn-copy" (click)="copyToClipboard()">
+              <button type="button" class="btn-copy" (click)="copyToClipboard()">
                 {{ copied() ? ('✓ ' + ('ai_formatter.copied' | translate)) : ('📋 ' + ('ai_formatter.copy' | translate)) }}
               </button>
-              <button class="btn-copy" [class.is-sent]="justSentToWorkspace()" (click)="sendToWorkspace()">
+              <button type="button" class="btn-copy" [class.is-sent]="justSentToWorkspace()" (click)="sendToWorkspace()">
                 {{ justSentToWorkspace() ? ('ai_formatter.workspace_sent' | translate) : ('🔗 ' + ('ai_formatter.workspace_send' | translate)) }}
               </button>
-              <button class="btn-copy" [class.is-sent]="justSaved()" [disabled]="saving()" (click)="saveToAccount()">
+              <button type="button" class="btn-copy" [class.is-sent]="justSaved()" [disabled]="saving()" (click)="saveToAccount()">
                 {{ saving() ? ('💾 ' + ('saved_results.saving_cta' | translate))
                   : justSaved() ? ('saved_results.saved_cta' | translate)
                   : ('💾 ' + ('saved_results.save_cta_short' | translate)) }}

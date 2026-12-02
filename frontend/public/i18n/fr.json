@@ -21,6 +21,9 @@
     "main_aria": "Navigation principale",
     "bottom_aria": "Navigation rapide"
   },
+  "lang_switcher": {
+    "aria": "Changer de langue"
+  },
   "sidebar": {
     "collapse_menu": "Réduire le menu latéral",
     "expand_menu": "Développer le menu latéral",
@@ -1088,7 +1091,8 @@
     "prev_slide": "Diapositive précédente",
     "next_slide": "Diapositive suivante",
     "seo_title": "Générateur de Présentations par IA",
-    "seo_description": "Générateur de présentations par IA : créez des diapositives depuis un sujet en secondes, avec titres, puces et notes. De 5 à 20 diapositives, gratuit."
+    "seo_description": "Générateur de présentations par IA : créez des diapositives depuis un sujet en secondes, avec titres, puces et notes. De 5 à 20 diapositives, gratuit.",
+    "topic_placeholder": "Ex.  L'avenir des énergies renouvelables : solaire, éolien et hydrogène\nEx.  Stratégies efficaces pour diriger une équipe à distance\nEx.  Bâtir une entreprise SaaS durable en 2026"
   },
   "ai_formatter": {
     "title": "Formateur IA",
@@ -1983,7 +1987,23 @@
     "notify_label": "À sa sortie, envoyer une newsletter aux abonnés",
     "scheduled_badge": "Programmé",
     "scheduled_msg": "Article programmé.",
-    "schedule_past": "Choisis une date et une heure dans le futur."
+    "schedule_past": "Choisis une date et une heure dans le futur.",
+    "pdf_upload": {
+      "step": "Étape 1",
+      "title": "Téléversez un PDF et générez un brouillon",
+      "intro": "Choisissez la langue de sortie, téléversez un PDF et laissez l'IA préparer un brouillon d'article à modifier avant publication.",
+      "select": "Choisir le PDF",
+      "language": "Langue",
+      "instructions": "Instructions facultatives pour l'IA",
+      "instructions_ph": "Exemple : concentrez-vous sur les points techniques et gardez un ton pratique.",
+      "uploading": "Téléversement du PDF…",
+      "generating": "PDF téléversé. L'IA rédige l'article…",
+      "hint": "Format accepté : PDF. Taille maximale : {{max}} Mo.",
+      "generate": "Générer le brouillon",
+      "err_type": "Seuls les fichiers PDF sont acceptés.",
+      "err_size": "Le fichier choisi dépasse {{max}} Mo.",
+      "err_none": "Choisissez un PDF avant de générer le brouillon."
+    }
   },
   "privacy": {
     "title": "Politique de confidentialité",
@@ -4224,5 +4244,24 @@
     "headline_lead": "Je crée des expériences",
     "headline_accent": "numériques",
     "h1_suffix": "développeur Angular senior et créateur d'outils gratuits"
+  },
+  "a11y": {
+    "pdf_preview": "Aperçu du PDF",
+    "image_preview": "Aperçu de l'image",
+    "pdf_original": "PDF original",
+    "pdf_translated": "PDF traduit",
+    "contact_form": "Formulaire de contact",
+    "contact_info": "Informations de contact",
+    "note_form": "Formulaire de notes",
+    "breadcrumb": "Fil d'Ariane",
+    "testimonial_form": "Formulaire de témoignage",
+    "select_all_messages": "Sélectionner tous les messages"
+  },
+  "errors": {
+    "network": "Connexion absente ou instable. Vérifiez votre réseau et réessayez.",
+    "timeout": "Le service a mis trop de temps à répondre. Réessayez dans un instant.",
+    "too_large": "Le fichier est trop volumineux.",
+    "rate_limit": "Trop de requêtes en peu de temps. Attendez une minute et réessayez.",
+    "unavailable": "Le service n'est pas disponible pour le moment. Réessayez dans un instant."
   }
 }

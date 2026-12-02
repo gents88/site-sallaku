@@ -21,6 +21,9 @@
     "main_aria": "Navegación principal",
     "bottom_aria": "Navegación rápida"
   },
+  "lang_switcher": {
+    "aria": "Cambiar idioma"
+  },
   "sidebar": {
     "collapse_menu": "Contraer el menú lateral",
     "expand_menu": "Expandir el menú lateral",
@@ -1088,7 +1091,8 @@
     "prev_slide": "Diapositiva anterior",
     "next_slide": "Diapositiva siguiente",
     "seo_title": "Generador de Presentaciones con IA",
-    "seo_description": "Generador de presentaciones con IA: crea diapositivas a partir de un tema en segundos, con títulos, viñetas y notas. De 5 a 20 diapositivas, gratis."
+    "seo_description": "Generador de presentaciones con IA: crea diapositivas a partir de un tema en segundos, con títulos, viñetas y notas. De 5 a 20 diapositivas, gratis.",
+    "topic_placeholder": "Ej.  El futuro de las energías renovables: solar, eólica e hidrógeno\nEj.  Estrategias eficaces para liderar un equipo remoto\nEj.  Crear un negocio SaaS sostenible en 2026"
   },
   "ai_formatter": {
     "title": "Formateador IA",
@@ -1983,7 +1987,23 @@
     "notify_label": "Cuando salga, enviar una newsletter a los suscriptores",
     "scheduled_badge": "Programado",
     "scheduled_msg": "Artículo programado.",
-    "schedule_past": "Elige una fecha y hora en el futuro."
+    "schedule_past": "Elige una fecha y hora en el futuro.",
+    "pdf_upload": {
+      "step": "Paso 1",
+      "title": "Sube un PDF y genera un borrador",
+      "intro": "Elige el idioma de salida, sube un PDF y deja que la IA prepare un borrador de artículo que podrás editar antes de publicar.",
+      "select": "Elegir PDF",
+      "language": "Idioma",
+      "instructions": "Instrucciones opcionales para la IA",
+      "instructions_ph": "Ejemplo: céntrate en las ideas técnicas y mantén un tono práctico.",
+      "uploading": "Subiendo el PDF…",
+      "generating": "PDF subido. La IA está escribiendo el artículo…",
+      "hint": "Formato admitido: PDF. Tamaño máximo: {{max}} MB.",
+      "generate": "Generar borrador",
+      "err_type": "Solo se admiten archivos PDF.",
+      "err_size": "El archivo elegido supera {{max}} MB.",
+      "err_none": "Elige un PDF antes de generar el borrador."
+    }
   },
   "privacy": {
     "title": "Política de Privacidad",
@@ -4224,5 +4244,24 @@
     "headline_lead": "Creo experiencias",
     "headline_accent": "digitales",
     "h1_suffix": "desarrollador Angular senior y creador de herramientas gratuitas"
+  },
+  "a11y": {
+    "pdf_preview": "Vista previa del PDF",
+    "image_preview": "Vista previa de la imagen",
+    "pdf_original": "PDF original",
+    "pdf_translated": "PDF traducido",
+    "contact_form": "Formulario de contacto",
+    "contact_info": "Información de contacto",
+    "note_form": "Formulario de notas",
+    "breadcrumb": "Ruta de navegación",
+    "testimonial_form": "Formulario de testimonio",
+    "select_all_messages": "Seleccionar todos los mensajes"
+  },
+  "errors": {
+    "network": "Sin conexión o conexión inestable. Revisa la red e inténtalo de nuevo.",
+    "timeout": "El servicio tardó demasiado en responder. Inténtalo de nuevo en breve.",
+    "too_large": "El archivo es demasiado grande.",
+    "rate_limit": "Demasiadas solicitudes en poco tiempo. Espera un minuto e inténtalo de nuevo.",
+    "unavailable": "El servicio no está disponible en este momento. Inténtalo de nuevo en breve."
   }
 }

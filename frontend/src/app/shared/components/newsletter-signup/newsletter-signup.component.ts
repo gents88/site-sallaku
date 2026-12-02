@@ -6,6 +6,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { NewsletterService } from '../../../core/services/newsletter.service';
 import { TurnstileWidgetComponent } from '../turnstile-widget/turnstile-widget.component';
+import { apiErrorText } from '../../utils/api-error';
 
 type SignupState = 'idle' | 'success' | 'error';
 
@@ -49,8 +50,7 @@ export class NewsletterSignupComponent {
       error: (err) => {
         this.loading = false;
         this.state = 'error';
-        const rawMsg = err?.error?.message;
-        this.errorMessage = Array.isArray(rawMsg) ? rawMsg.join(' ') : rawMsg || this.translate.instant('newsletter.subscribe_error');
+        this.errorMessage = apiErrorText(err, this.translate, 'newsletter.subscribe_error');
         this.cdr.markForCheck();
       },
     });

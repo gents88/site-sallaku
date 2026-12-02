@@ -14,6 +14,8 @@ import { SampleFileButtonComponent } from '../../../shared/components/sample-fil
 import { LabToolInfoComponent } from '../../../shared/components/lab-tool-info/lab-tool-info.component';
 import { LabInfoService } from '../../../shared/components/lab-tool-info/lab-info.service';
 import { AnalyticsTrackingService } from '../../../core/services/analytics-tracking.service';
+import { downloadBlob } from '../../../shared/utils/download-blob';
+import { inputValue, inputChecked } from '../../../shared/utils/dom-event';
 import {
   FieldKind, PlacedField, clamp01, clampField, exportSignedPdf, formatToday, whiteToTransparent,
 } from './sign-pdf.utils';
@@ -61,6 +63,8 @@ interface DragState {
   styleUrls: ['./sign-pdf.component.scss'],
 })
 export class SignPdfComponent implements OnInit, OnDestroy {
+  protected readonly val = inputValue;
+  protected readonly isChecked = inputChecked;
   private readonly pdfjs = inject(PdfjsService);
   private readonly seo = inject(SeoService);
   private readonly labInfo = inject(LabInfoService);
@@ -797,13 +801,7 @@ export class SignPdfComponent implements OnInit, OnDestroy {
       const bytes = await exportSignedPdf(this.sourceBytes, this.fields(), { renderTextImage: (text, size, color) => this.renderTextImage(text, size, color) });
       const blob = new Blob([bytes as BlobPart], { type: 'application/pdf' });
       const name = `${this.fileName().replace(/\.pdf$/i, '') || 'document'}-firmato.pdf`;
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = name;
-      a.click();
-      // Revoca differita: Safari/iOS avvia il download in modo asincrono.
-      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      downloadBlob(blob, name);
       this.lastExportBlob = blob;
       this.lastExportName = name;
       this.exportReady.set(true);
