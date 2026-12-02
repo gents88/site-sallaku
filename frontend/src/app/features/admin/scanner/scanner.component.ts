@@ -15,6 +15,10 @@ import { TrackedRequest } from '../../../shared/utils/tracked-request';
 import { RequestProgressComponent } from '../../../shared/components/request-progress/request-progress.component';
 import { LabToolInfoComponent } from '../../../shared/components/lab-tool-info/lab-tool-info.component';
 import { LabInfoService } from '../../../shared/components/lab-tool-info/lab-info.service';
+import { apiErrorText } from '../../../shared/utils/api-error';
+import { copyText as copyTextToClipboard } from '../../../shared/utils/copy-text';
+import { downloadBlob } from '../../../shared/utils/download-blob';
+import { inputValue } from '../../../shared/utils/dom-event';
 
 type Filter = 'none' | 'grayscale' | 'bw' | 'enhance';
 
@@ -59,6 +63,8 @@ const CROP_KEY_STEP_FINE = 4;
   styleUrls: ['./scanner.component.scss'],
 })
 export class ScannerComponent implements OnInit, OnDestroy {
+  protected asFilter(event: Event): Filter { return inputValue(event) as Filter; }
+  protected readonly val = inputValue;
   private readonly conv = inject(ConversionService);
   private readonly ocr = inject(OcrService);
   private readonly seo = inject(SeoService);
@@ -489,7 +495,8 @@ export class ScannerComponent implements OnInit, OnDestroy {
 
   copyOcrText(): void {
     const text = this.ocrResult()?.text ?? '';
-    navigator.clipboard.writeText(text).then(() => {
+    void copyTextToClipboard(text).then((ok) => {
+      if (!ok) return;
       this.ocrCopied.set(true);
       setTimeout(() => this.ocrCopied.set(false), 2000);
     });
@@ -497,12 +504,7 @@ export class ScannerComponent implements OnInit, OnDestroy {
 
   downloadOcrTxt(): void {
     const text = this.ocrResult()?.text ?? '';
-    const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `scan-${new Date().toISOString().slice(0, 10)}.txt`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    downloadBlob(new Blob([text], { type: 'text/plain;charset=utf-8' }), `scan-${new Date().toISOString().slice(0, 10)}.txt`);
   }
 
   private resetOcrState(): void {
@@ -519,13 +521,9 @@ export class ScannerComponent implements OnInit, OnDestroy {
   }
 
   private ocrErrText(err: unknown): string {
-    const e = err as { status?: number; error?: { message?: string | string[] } };
-    if (e?.status === 429) return this.t.instant('ocr.err_rate_limit');
-    if (e?.status === 413) return this.t.instant('ocr.err_too_large');
-    const detail = e?.error?.message;
-    if (Array.isArray(detail)) return detail.join('; ');
-    if (typeof detail === 'string') return detail;
-    return this.t.instant('ocr.err_failed');
+    if ((err as { status?: number })?.status === 429) return this.t.instant('ocr.err_rate_limit');
+    if ((err as { status?: number })?.status === 413) return this.t.instant('ocr.err_too_large');
+    return apiErrorText(err, this.t, 'ocr.err_failed');
   }
 
   // ── Internals ────────────────────────────────────────────────────────

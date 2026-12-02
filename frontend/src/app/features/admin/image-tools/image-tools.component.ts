@@ -11,6 +11,8 @@ import { WorkspaceService, WorkspaceItem } from '../../../core/services/workspac
 import { LabToolInfoComponent } from '../../../shared/components/lab-tool-info/lab-tool-info.component';
 import { LabInfoService } from '../../../shared/components/lab-tool-info/lab-info.service';
 import { AnalyticsTrackingService } from '../../../core/services/analytics-tracking.service';
+import { downloadBlob } from '../../../shared/utils/download-blob';
+import { inputValue } from '../../../shared/utils/dom-event';
 import {
   FORMATS, MAX_FILES, MAX_FILE_BYTES, MAX_PIXELS, OutFormat, SIZE_PRESETS, buildZip, computeTargetSize, formatBytes,
   isHeicFile, isImageFile, outputName, savedPercent,
@@ -44,6 +46,7 @@ interface Queued {
   styleUrls: ['./image-tools.component.scss'],
 })
 export class ImageToolsComponent implements OnInit, OnDestroy {
+  protected readonly val = inputValue;
   private readonly seo = inject(SeoService);
   private readonly labInfo = inject(LabInfoService);
   private readonly langService = inject(LanguageService);
@@ -346,13 +349,7 @@ export class ImageToolsComponent implements OnInit, OnDestroy {
 
   private saveBlob(blob: Blob, name: string): void {
     if (!isPlatformBrowser(this.platformId)) return;
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = name;
-    a.click();
-    // Revoca differita: Safari/iOS avvia il download in modo asincrono.
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    downloadBlob(blob, name);
   }
 
   private clearResults(): void {

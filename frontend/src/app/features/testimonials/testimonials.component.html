@@ -62,7 +62,7 @@
   <div class="container">
     <form class="testimonials-form glass-card reveal"
           [formGroup]="form" (ngSubmit)="submit()" novalidate appFocusFirstInvalid
-          aria-label="Testimonial form">
+          [attr.aria-label]="'a11y.testimonial_form' | translate">
 
       <h2 class="form-title">{{ 'testimonials.form.title' | translate }}</h2>
 

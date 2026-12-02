@@ -1,3 +1,4 @@
+import { TranslateModule } from '@ngx-translate/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { describe, expect, it, vi } from 'vitest';
@@ -9,6 +10,7 @@ describe('LangSwitcherComponent', () => {
   function create(url: string, alternatePath: (lang: string) => string | null) {
     const router = { url, navigateByUrl: vi.fn(() => Promise.resolve(true)) };
     TestBed.configureTestingModule({
+      imports: [TranslateModule.forRoot()],
       providers: [
         { provide: Router, useValue: router },
         { provide: LanguageService, useValue: { current: () => 'it', persistChoice: vi.fn(), setLang: vi.fn() } },

@@ -35,7 +35,8 @@ describe('PdfSummaryComponent — Riprova dopo un errore transitorio', () => {
     calls[0].error({ status: 503, error: { message: 'Servizio non disponibile' } });
     fixture.detectChanges();
 
-    expect(cmp.error()).toBe('Servizio non disponibile');
+    // Il testo del server non si mostra: arriva la chiave tradotta per «servizio non disponibile».
+    expect(cmp.error()).toBe('errors.unavailable');
     const btn = retryBtn(fixture.nativeElement);
     expect(btn).not.toBeNull();
 
@@ -53,7 +54,7 @@ describe('PdfSummaryComponent — Riprova dopo un errore transitorio', () => {
     calls[0].error({ status: 413, error: { message: 'File troppo grande' } });
     fixture.detectChanges();
 
-    expect(cmp.error()).toBe('File troppo grande');
+    expect(cmp.error()).toBe('errors.too_large');
     expect(retryBtn(fixture.nativeElement)).toBeNull();
   });
 

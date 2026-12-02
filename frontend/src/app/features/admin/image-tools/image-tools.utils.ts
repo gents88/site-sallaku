@@ -157,14 +157,7 @@ export function buildZip(entries: readonly ZipEntry[], now: Date = new Date()): 
   return out;
 }
 
-export function formatBytes(bytes: number): string {
-  if (!Number.isFinite(bytes) || bytes < 0) return '—';
-  if (bytes < 1024) return `${Math.round(bytes)} B`;
-  const kb = bytes / 1024;
-  if (kb < 1024) return `${kb < 10 ? kb.toFixed(1) : Math.round(kb)} KB`;
-  const mb = kb / 1024;
-  return `${mb < 10 ? mb.toFixed(2) : mb.toFixed(1)} MB`;
-}
+export { formatBytes } from '../../../shared/utils/format-bytes';
 
 /** Variazione di peso in percentuale: positiva = file più leggero, negativa = più pesante. */
 export function savedPercent(before: number, after: number): number {

@@ -25,8 +25,8 @@ describe('formatBytes / runBadge', () => {
   it('formats sizes compactly', () => {
     expect(formatBytes(0)).toBe('0 B');
     expect(formatBytes(512)).toBe('512 B');
-    expect(formatBytes(10_485_760)).toBe('10 MB');
-    expect(formatBytes(1_610_612_736)).toBe('1.5 GB');
+    expect(formatBytes(10_485_760)).toBe('10.0 MB');
+    expect(formatBytes(1_610_612_736)).toBe('1.50 GB');
   });
 
   it('maps a workflow conclusion to a badge', () => {
