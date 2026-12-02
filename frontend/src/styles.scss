@@ -1158,6 +1158,7 @@ body.pdf-reader-max .bottom-tabbar { display: none !important; }
     min-height: 44px !important;
   }
   app-home .about-origin a { display: inline-block; padding-block: 12px; }
+  app-pdf-translate .guide-link { display: inline-flex; align-items: center; min-height: 44px !important; }
   app-pdf-translate .lang-btn, app-qr-code .link-btn { min-width: 44px !important; }
   app-rating-stars .star {
     min-width: 44px !important; min-height: 44px !important;
