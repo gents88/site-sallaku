@@ -15,6 +15,7 @@ import { ThemeService } from '../../../core/services/theme.service';
 import { NAV_REGISTRY, NavEntry } from '../../../core/navigation/nav-registry';
 import { NavIconComponent, navIconColor } from '../nav-icon/nav-icon.component';
 import { PaletteItem, PaletteSection, filterLocal, mergeSections } from './palette-items';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 const MIN_REMOTE_QUERY = 2;
 const DEBOUNCE_MS = 250;
@@ -180,6 +181,7 @@ export class SearchOverlayComponent {
               : of<AdminSearchHit[]>([]),
           });
         }),
+        takeUntilDestroyed(),
       )
       .subscribe(({ content, admin }) => {
         this.loading.set(false);

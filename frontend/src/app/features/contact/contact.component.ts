@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, AfterViewInit, ElementRef, inject, PLATFORM_ID } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, AfterViewInit, OnDestroy, ElementRef, inject, PLATFORM_ID } from '@angular/core';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -30,7 +30,7 @@ import { FeatureFlagsService } from '../../core/services/feature-flags.service';
   templateUrl: './contact.component.html',
   styleUrls: ['./contact.component.scss'],
 })
-export class ContactComponent implements OnInit, AfterViewInit {
+export class ContactComponent implements OnInit, AfterViewInit, OnDestroy {
   breadcrumbItems: BreadcrumbItem[] = [];
 
   form = this.fb.group({
@@ -104,13 +104,20 @@ export class ContactComponent implements OnInit, AfterViewInit {
     ];
   }
 
+  private revealObserver: IntersectionObserver | null = null;
+
   ngAfterViewInit(): void {
     if (!isPlatformBrowser(this.platformId)) return;
     const observer = new IntersectionObserver(
       (entries) => entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } }),
       { threshold: 0.12 }
     );
+    this.revealObserver = observer;
     this.el.nativeElement.querySelectorAll('.reveal').forEach((el: Element) => observer.observe(el));
+  }
+
+  ngOnDestroy(): void {
+    this.revealObserver?.disconnect();
   }
 
   onTurnstileVerified(token: string): void {

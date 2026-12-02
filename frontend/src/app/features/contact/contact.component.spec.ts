@@ -66,3 +66,23 @@ describe('ContactComponent — validazione accessibile', () => {
     expect(el.querySelector('#contact-email')?.getAttribute('autocomplete')).toBe('email');
   });
 });
+
+describe('ContactComponent — pulizia', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('alla distruzione disconnette l\'osservatore delle animazioni, senza lasciarlo attivo', () => {
+    const disconnect = vi.fn();
+    vi.stubGlobal('IntersectionObserver', class { observe() {} unobserve() {} disconnect = disconnect; });
+    TestBed.configureTestingModule({
+      imports: [ContactComponent, TranslateModule.forRoot()],
+      providers: [
+        provideRouter([]), provideHttpClient(), provideHttpClientTesting(),
+        { provide: FeatureFlagsService, useValue: { contactFormEnabled: () => true } },
+      ],
+    });
+    const fixture = TestBed.createComponent(ContactComponent);
+    fixture.detectChanges();
+    fixture.destroy();
+    expect(disconnect).toHaveBeenCalled();
+  });
+});
