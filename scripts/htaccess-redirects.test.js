@@ -102,3 +102,15 @@ test('non tocca API, altri parametri, lingue sconosciute o pagine normali', () =
   assert.strictEqual(hit('projects', 'q=lang=en'), null);
   assert.strictEqual(hit('english-guide', 'lang=en').location, '/en/english-guide');
 });
+
+test('i vecchi strumenti sotto /<lingua>/dashboard portano a /<lingua>/lab', () => {
+  assert.strictEqual(hit('de/dashboard/ai-formatter').location, '/de/lab/ai-formatter');
+  assert.strictEqual(hit('sq/dashboard/convert/x').location, '/sq/lab/convert/x');
+  assert.strictEqual(hit('es/dashboard/tools').location, '/es/lab');
+});
+
+test('non tocca la dashboard vera né le altre pagine con prefisso', () => {
+  assert.strictEqual(hit('de/dashboard/users'), null);
+  assert.strictEqual(hit('de/dashboard'), null);
+  assert.strictEqual(hit('de/lab/ai-formatter'), null);
+});
