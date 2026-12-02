@@ -6,7 +6,7 @@ import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { LanguageService, STORAGE_KEY } from './language.service';
+import { LanguageService, STORAGE_KEY, resolveInitialLanguage } from './language.service';
 import { translationUrl } from '../i18n/translate-loader-options';
 
 /** Lets pending microtask chains (fetch().then().then()) settle before assertions. */
@@ -290,5 +290,21 @@ describe('LanguageService', () => {
 
       expect(preloads()).toHaveLength(0);
     });
+  });
+});
+
+describe('resolveInitialLanguage', () => {
+  afterEach(() => { history.replaceState(null, '', '/'); localStorage.clear(); });
+
+  it('su un indirizzo con prefisso usa la lingua dell\'indirizzo, anche se ne è salvata un\'altra', () => {
+    localStorage.setItem(STORAGE_KEY, 'it');
+    history.replaceState(null, '', '/es/blog');
+    expect(resolveInitialLanguage()).toBe('es');
+  });
+
+  it('senza prefisso usa la lingua salvata', () => {
+    history.replaceState(null, '', '/blog');
+    localStorage.setItem(STORAGE_KEY, 'fr');
+    expect(resolveInitialLanguage()).toBe('fr');
   });
 });

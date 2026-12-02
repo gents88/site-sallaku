@@ -62,6 +62,13 @@ export const COUNTRY_LANG_MAP: Record<string, Lang> = {
 export const ALL_LANGS: Lang[] = ['it', 'en', 'sq', 'es', 'pt', 'fr', 'de'];
 
 export function resolveInitialLanguage(): Lang {
+  // Su un indirizzo con prefisso (/en/blog) la lingua della pagina è già quella dell'indirizzo: partire da
+  // un'altra (preferenza salvata o lingua del browser) farebbe scaricare un secondo file di traduzioni per niente.
+  if (typeof location !== 'undefined') {
+    const first = location.pathname.split('/')[1] as Lang | undefined;
+    if (first && (NON_DEFAULT_LANGS as string[]).includes(first)) return first;
+  }
+
   if (typeof localStorage !== 'undefined') {
     const stored = localStorage.getItem(STORAGE_KEY) as Lang | null;
     if (stored && ALL_LANGS.includes(stored)) {
