@@ -185,12 +185,13 @@
 
 .about-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 60px;
   align-items: start;
   margin-top: 32px;
 
-  @media (max-width: 900px) { grid-template-columns: 1fr; }
+  /* minmax(0,…): una colonna «1fr» non scende sotto il contenuto più largo e a 320 px la card usciva dallo schermo. */
+  @media (max-width: 900px) { grid-template-columns: minmax(0, 1fr); }
 }
 
 .about-text { display: flex; flex-direction: column; gap: 20px; }
