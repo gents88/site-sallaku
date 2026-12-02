@@ -111,6 +111,11 @@
   RewriteRule ^de/blog/case-study-crisi-indicizzazione-seo-angular-produzione/?$ /de/blog/warum-mein-angular-blog-nicht-von-google-indiziert-wird-und-wie-ich-das-problem-behoben-habe [R=301,L]
 
   # @alias-urls:begin
+  # Vecchi indirizzi degli strumenti sotto /dashboard con il prefisso di lingua (/de/dashboard/ai-formatter):
+  # 301 a /<lingua>/lab/..., come già avviene per quelli senza prefisso (più sopra).
+  RewriteRule ^(en|sq|es|pt|fr|de)/dashboard/tools/?$ /$1/lab [R=301,L]
+  RewriteRule ^(en|sq|es|pt|fr|de)/dashboard/(pdf-summary|ai-formatter|pdf-translate|ai-ppt|convert|pdf-editor|viewer|editor|ocr|scanner)(/.*)?$ /$1/lab/$2$3 [R=301,L]
+
   # ── Indirizzi doppi che Search Console elenca come "pagina alternativa con canonical" ──
   # /homepage e /<lingua>/homepage sono la home: 301 a / e a /<lingua> (la home si serve da /, vedi sotto).
   # Solo per richieste vere del browser (THE_REQUEST) e senza query string, così la riscrittura interna
