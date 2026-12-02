@@ -105,3 +105,9 @@
         &:hover { opacity: .85; }
       }
     }
+
+    /* Schermi touch: barra degli strumenti, campi e pulsanti da almeno 44 px */
+    @media (pointer: coarse) {
+      .in, .sel, .btn, .tb { min-height: 44px; }
+      .tb { min-width: 44px; }
+    }

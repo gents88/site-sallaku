@@ -13,6 +13,7 @@ import { SampleFileButtonComponent } from '../../../shared/components/sample-fil
 import { LabToolInfoComponent } from '../../../shared/components/lab-tool-info/lab-tool-info.component';
 import { LabInfoService } from '../../../shared/components/lab-tool-info/lab-info.service';
 import { AnalyticsTrackingService } from '../../../core/services/analytics-tracking.service';
+import { downloadBlob } from '../../../shared/utils/download-blob';
 import {
   CompressLevel, CompressMode, LEVELS, MAX_PAGE_PIXELS, RasterPage, buildPdfFromJpegs, formatBytes, isWorthIt,
   looksTextBased, optimizePdf, savedPercent, scaleForDpi,
@@ -297,13 +298,7 @@ export class CompressPdfComponent implements OnInit, OnDestroy {
   download(): void {
     const r = this.result();
     if (!r || !isPlatformBrowser(this.platformId)) return;
-    const url = URL.createObjectURL(r.blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = r.name;
-    a.click();
-    // Revoca differita: Safari/iOS avvia il download in modo asincrono.
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    downloadBlob(r.blob, r.name);
     this.analytics.trackClick('compress_pdf_download', r.worthIt ? 'saved' : 'anyway');
   }
 

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -21,6 +22,7 @@ export interface BlogPdfUploadRequest {
   standalone: true,
   imports: [
     CommonModule,
+    TranslateModule,
     ReactiveFormsModule,
     MatButtonModule,
     MatFormFieldModule,
@@ -47,7 +49,7 @@ export class BlogPdfUploadComponent {
     context: [''],
   });
 
-  constructor(private readonly fb: FormBuilder) {}
+  constructor(private readonly fb: FormBuilder, private readonly translate: TranslateService) {}
 
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -62,14 +64,14 @@ export class BlogPdfUploadComponent {
 
     const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
     if (!isPdf) {
-      this.validationMessage = 'Only PDF files are allowed.';
+      this.validationMessage = this.translate.instant('blog_manage.pdf_upload.err_type');
       input.value = '';
       return;
     }
 
     const maxBytes = this.maxFileSizeMb * 1024 * 1024;
     if (file.size > maxBytes) {
-      this.validationMessage = `The selected file exceeds ${this.maxFileSizeMb} MB.`;
+      this.validationMessage = this.translate.instant('blog_manage.pdf_upload.err_size', { max: this.maxFileSizeMb });
       input.value = '';
       return;
     }
@@ -80,7 +82,7 @@ export class BlogPdfUploadComponent {
   submit(): void {
     if (!this.selectedFile || this.uploadForm.invalid || this.loading) {
       if (!this.selectedFile) {
-        this.validationMessage = 'Choose a PDF before generating a draft.';
+        this.validationMessage = this.translate.instant('blog_manage.pdf_upload.err_none');
       }
       return;
     }

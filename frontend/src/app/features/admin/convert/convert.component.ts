@@ -16,6 +16,8 @@ import {
 import { LabToolInfoComponent } from '../../../shared/components/lab-tool-info/lab-tool-info.component';
 import { LabInfoService } from '../../../shared/components/lab-tool-info/lab-info.service';
 import { labIntent } from '../../../core/navigation/lab-intents';
+import { downloadBlob } from '../../../shared/utils/download-blob';
+import { inputValue } from '../../../shared/utils/dom-event';
 
 type Step = 'preview' | 'convert';
 type Kind = 'pdf' | 'image' | 'text' | 'base64' | 'unknown';
@@ -43,6 +45,7 @@ const GROUP_META: Record<string, { icon: string; nameKey: string; descKey: strin
   styleUrls: ['./convert.component.scss'],
 })
 export class ConvertComponent implements OnInit, OnDestroy {
+  protected readonly val = inputValue;
   private readonly svc = inject(ConversionService);
   private readonly san = inject(DomSanitizer);
   private readonly t   = inject(TranslateService);
@@ -499,16 +502,8 @@ export class ConvertComponent implements OnInit, OnDestroy {
     if (status === 413) return `❌ ${this.t.instant('convert.err_too_large')}`;
     if (status === 415) return `❌ ${this.t.instant('convert.err_unsupported')}`;
     if (err?.error instanceof Blob) {
-      err.error.text().then(text => {
-        try {
-          const parsed = JSON.parse(text) as { message?: string };
-          const detail = Array.isArray(parsed?.message) ? parsed.message.join('; ') : (parsed?.message ?? '');
-          if (detail) this.msg.set(`❌ ${detail}${label}`);
-        } catch { /* not JSON */ }
-      });
       return `❌ ${this.t.instant('convert.err_failed')}${label}`;
     }
-    if (typeof err?.error?.message === 'string') return `❌ ${err.error.message}${label}`;
     if (status === 400) return `❌ ${this.t.instant('convert.err_invalid')}${label}`;
     return `❌ ${this.t.instant('convert.err_failed')}${label}`;
   }
@@ -615,14 +610,7 @@ export class ConvertComponent implements OnInit, OnDestroy {
     const n = baseName ?? (this.file()?.name.replace(/\.[^.]+$/, '') || 'converted-file');
     const filename = `${n}.${e}`;
     this.lastResult.set({ blob: b, filename, mime: b.type || '' });
-    const u = URL.createObjectURL(b);
-    const a = document.createElement('a');
-    a.href = u;
-    a.download = filename;
-    a.click();
-    // Revoca differita: su Safari/iOS il download parte in modo asincrono e un
-    // revoke immediato lo annulla (file vuoto o "impossibile scaricare").
-    setTimeout(() => URL.revokeObjectURL(u), 4000);
+    downloadBlob(b, filename);
   }
 
   private clean(): void {

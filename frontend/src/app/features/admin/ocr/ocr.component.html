@@ -13,10 +13,10 @@
             <span class="workspace-banner-filename">{{ workspaceItem()!.filename }}</span>
           </div>
           <div class="workspace-banner-actions">
-            <button class="workspace-btn primary" (click)="useWorkspaceFile()">
+            <button type="button" class="workspace-btn primary" (click)="useWorkspaceFile()">
               {{ 'ocr.workspace_banner_use' | translate }}
             </button>
-            <button class="workspace-btn" (click)="dismissWorkspaceBanner()">
+            <button type="button" class="workspace-btn" (click)="dismissWorkspaceBanner()">
               {{ 'ocr.workspace_banner_dismiss' | translate }}
             </button>
           </div>
@@ -59,7 +59,7 @@
         <div class="opts">
           <label class="opt">
             <small>{{ 'ocr.lang_label' | translate }}</small>
-            <select class="sel" [value]="lang()" (change)="onLangChange($any($event.target).value)" [disabled]="busy()">
+            <select class="sel" [value]="lang()" (change)="onLangChange(val($event))" [disabled]="busy()">
               @for (l of languages; track l.code) {
                 <option [value]="l.code">{{ l.label }}</option>
               }
@@ -67,9 +67,9 @@
           </label>
           <div class="ac">
             @if (fileResults().length > 0 || status() === 'error') {
-              <button class="btn btn-s" (click)="reset()">{{ 'ocr.clear' | translate }}</button>
+              <button type="button" class="btn btn-s" (click)="reset()">{{ 'ocr.clear' | translate }}</button>
             }
-            <button class="btn btn-p" [disabled]="files().length === 0 || busy()" (click)="start()">
+            <button type="button" class="btn btn-p" [disabled]="files().length === 0 || busy()" (click)="start()">
               {{ (busy() ? 'ocr.processing' : 'ocr.start') | translate }}
             </button>
           </div>
@@ -109,7 +109,7 @@
             </div>
             <div class="res-actions">
               @if (canSaveToLibrary()) {
-                <button class="btn btn-s btn-library" [disabled]="savingToLibrary()" (click)="saveToLibrary()">
+                <button type="button" class="btn btn-s btn-library" [disabled]="savingToLibrary()" (click)="saveToLibrary()">
                   @if (savingToLibrary()) {
                     <span class="spinner"></span>
                   } @else if (savedToLibrary()) {
@@ -119,16 +119,16 @@
                   }
                 </button>
               }
-              <button class="btn btn-s" (click)="copy()">{{ (copied() ? 'ocr.copied' : 'ocr.copy') | translate }}</button>
+              <button type="button" class="btn btn-s" (click)="copy()">{{ (copied() ? 'ocr.copied' : 'ocr.copy') | translate }}</button>
               @if (allText()) {
-                <button class="btn btn-s" (click)="sendToWorkspace()">
+                <button type="button" class="btn btn-s" (click)="sendToWorkspace()">
                   @if (justSent()) {
                     {{ 'ocr.sent' | translate }}
                   } @else {
                     🔗 {{ 'ocr.send_workspace' | translate }}
                   }
                 </button>
-                <button class="btn btn-s" [disabled]="saving()" (click)="saveToAccount()">
+                <button type="button" class="btn btn-s" [disabled]="saving()" (click)="saveToAccount()">
                   @if (saving()) {
                     💾 {{ 'saved_results.saving_cta' | translate }}
                   } @else if (justSaved()) {
@@ -138,7 +138,7 @@
                   }
                 </button>
               }
-              <button class="btn btn-p" (click)="downloadTxt()">{{ 'ocr.download_txt' | translate }}</button>
+              <button type="button" class="btn btn-p" (click)="downloadTxt()">{{ 'ocr.download_txt' | translate }}</button>
             </div>
             @if (saveError()) {
               <p class="cp-subtitle">{{ saveError() }}</p>

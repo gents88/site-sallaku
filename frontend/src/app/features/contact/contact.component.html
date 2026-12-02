@@ -25,7 +25,7 @@
     <!-- Form -->
     <form class="contact-form glass-card reveal"
           [formGroup]="form" (ngSubmit)="send()" novalidate appFocusFirstInvalid
-          aria-label="Contact form">
+          [attr.aria-label]="'a11y.contact_form' | translate">
 
       @if (!flags.contactFormEnabled()) {
         <p class="contact-form-off" role="status">{{ 'contact.form.disabled_notice' | translate }}</p>
@@ -115,7 +115,7 @@
     </form>
 
     <!-- Info sidebar -->
-    <aside class="contact-info reveal" aria-label="Contact information">
+    <aside class="contact-info reveal" [attr.aria-label]="'a11y.contact_info' | translate">
 
       <div class="info-card glass-card">
         <div class="info-card__icon-wrap" aria-hidden="true">

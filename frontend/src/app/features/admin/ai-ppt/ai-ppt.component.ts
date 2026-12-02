@@ -35,6 +35,9 @@ import { SavedResultsService } from '../../../core/services/saved-results.servic
 import { AnalyticsTrackingService } from '../../../core/services/analytics-tracking.service';
 import { LabToolInfoComponent } from '../../../shared/components/lab-tool-info/lab-tool-info.component';
 import { LabInfoService } from '../../../shared/components/lab-tool-info/lab-info.service';
+import { apiErrorText } from '../../../shared/utils/api-error';
+import { copyText as copyTextToClipboard } from '../../../shared/utils/copy-text';
+import { formatBytes as formatBytesShared } from '../../../shared/utils/format-bytes';
 
 type ViewMode = 'carousel' | 'grid';
 
@@ -206,8 +209,7 @@ export class AiPptComponent implements OnInit {
         this.analytics.trackClick('lab_tool', 'ai_ppt');
       },
       error: (err) => {
-        const msg = err?.error?.message ?? this.t.instant('ai_ppt.err_generic');
-        this.error.set(Array.isArray(msg) ? msg.join(' ') : msg);
+        this.error.set(apiErrorText(err, this.t, 'ai_ppt.err_generic'));
       },
     });
   }
@@ -283,10 +285,7 @@ export class AiPptComponent implements OnInit {
         },
         error: (err) => {
           this.saving.set(false);
-          const rawMsg = err?.error?.message;
-          this.saveError.set(
-            Array.isArray(rawMsg) ? rawMsg.join(' ') : rawMsg || this.t.instant('saved_results.save_error'),
-          );
+          this.saveError.set(apiErrorText(err, this.t, 'saved_results.save_error'));
           setTimeout(() => this.saveError.set(''), 3000);
         },
       });
@@ -295,7 +294,8 @@ export class AiPptComponent implements OnInit {
   copySlideContent(): void {
     const slide = this.activeSlide();
     if (!slide) return;
-    navigator.clipboard.writeText(`${slide.title}\n\n${slide.content}`).then(() => {
+    void copyTextToClipboard(`${slide.title}\n\n${slide.content}`).then((ok) => {
+      if (!ok) return;
       this.copied.set(true);
       setTimeout(() => this.copied.set(false), 2000);
     });
@@ -306,9 +306,7 @@ export class AiPptComponent implements OnInit {
   }
 
   private formatBytes(bytes: number): string {
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    return formatBytesShared(bytes);
   }
 
   bulletLines(content: string): string[] {

@@ -17,6 +17,7 @@ import { LanguageService } from '../../../core/services/language.service';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { TurnstileWidgetComponent } from '../turnstile-widget/turnstile-widget.component';
+import { apiErrorText } from '../../utils/api-error';
 
 const DATE_LOCALES: Record<string, string> = {
   it: 'it-IT',
@@ -149,10 +150,7 @@ export class ArticleNotesComponent implements OnInit, OnDestroy {
           }, 5000);
         },
         error: (error) => {
-          const rawMsg = error.error?.message;
-          this.submitError = Array.isArray(rawMsg)
-            ? rawMsg.join(' ')
-            : rawMsg || this.translate.instant('notes.form.error_generic');
+          this.submitError = apiErrorText(error, this.translate, 'notes.form.error_generic');
           this.isSubmittingNote = false;
           this.cdr.markForCheck();
         },

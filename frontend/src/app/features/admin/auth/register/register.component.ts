@@ -11,6 +11,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { LangUrlPipe } from '../../../../shared/pipes/lang-url.pipe';
 import { AuthService } from '../../../../core/services/auth.service';
 import { FeatureFlagsService } from '../../../../core/services/feature-flags.service';
+import { apiErrorText } from '../../../../shared/utils/api-error';
 
 function passwordsMatch(ctrl: AbstractControl) {
   const pw = ctrl.get('password')?.value;
@@ -152,8 +153,7 @@ export class RegisterComponent {
       error: (err) => {
         this.loading = false;
         this.cdr.markForCheck();
-        const rawMsg = err?.error?.message;
-        const msg = Array.isArray(rawMsg) ? rawMsg.join(' ') : rawMsg || this.translate.instant('common.error');
+        const msg = apiErrorText(err, this.translate, 'common.error');
         this.snackBar.open(msg, this.translate.instant('common.close'), { duration: 4000 });
       },
     });

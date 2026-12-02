@@ -21,6 +21,9 @@
     "main_aria": "Navigimi kryesor",
     "bottom_aria": "Navigim i shpejtë"
   },
+  "lang_switcher": {
+    "aria": "Ndrysho gjuhën"
+  },
   "sidebar": {
     "collapse_menu": "Ngushto menynë anësore",
     "expand_menu": "Zgjero menynë anësore",
@@ -1088,7 +1091,8 @@
     "prev_slide": "Slajdi i mëparshëm",
     "next_slide": "Slajdi tjetër",
     "seo_title": "Gjenerator Prezantimesh me AI",
-    "seo_description": "Gjenerator prezantimesh me AI: krijo sllajde nga një temë brenda pak sekondash, me tituj, pika dhe shënime. Nga 5 në 20 sllajde, falas."
+    "seo_description": "Gjenerator prezantimesh me AI: krijo sllajde nga një temë brenda pak sekondash, me tituj, pika dhe shënime. Nga 5 në 20 sllajde, falas.",
+    "topic_placeholder": "P.sh.  E ardhmja e energjisë së rinovueshme: diellore, e erës dhe hidrogjen\nP.sh.  Strategji efektive për drejtimin e një ekipi në distancë\nP.sh.  Ndërtimi i një biznesi SaaS të qëndrueshëm në 2026"
   },
   "ai_formatter": {
     "title": "Formatues AI",
@@ -1983,7 +1987,23 @@
     "notify_label": "Kur del, dërgo një newsletter te abonentët",
     "scheduled_badge": "I programuar",
     "scheduled_msg": "Artikulli u programua.",
-    "schedule_past": "Zgjidh një datë dhe orë në të ardhmen."
+    "schedule_past": "Zgjidh një datë dhe orë në të ardhmen.",
+    "pdf_upload": {
+      "step": "Hapi 1",
+      "title": "Ngarko një PDF dhe krijo një skicë",
+      "intro": "Zgjidh gjuhën e daljes, ngarko një PDF dhe lëre AI-n të përgatisë një skicë artikulli që mund ta ndryshosh para publikimit.",
+      "select": "Zgjidh PDF-në",
+      "language": "Gjuha",
+      "instructions": "Udhëzime opsionale për AI-n",
+      "instructions_ph": "Shembull: përqendrohu te ideja teknike dhe mbaje tonin praktik.",
+      "uploading": "Po ngarkohet PDF-ja…",
+      "generating": "PDF-ja u ngarkua. AI po shkruan artikullin…",
+      "hint": "Formati i pranuar: PDF. Madhësia maksimale: {{max}} MB.",
+      "generate": "Krijo skicën",
+      "err_type": "Lejohen vetëm skedarë PDF.",
+      "err_size": "Skedari i zgjedhur kalon {{max}} MB.",
+      "err_none": "Zgjidh një PDF para se të krijosh skicën."
+    }
   },
   "privacy": {
     "title": "Politika e Privatësisë",
@@ -4224,5 +4244,24 @@
     "headline_lead": "Krijoj përvoja",
     "headline_accent": "digjitale",
     "h1_suffix": "zhvillues Angular senior dhe krijues mjetesh falas"
+  },
+  "a11y": {
+    "pdf_preview": "Pamja paraprake e PDF-së",
+    "image_preview": "Pamja paraprake e imazhit",
+    "pdf_original": "PDF origjinale",
+    "pdf_translated": "PDF e përkthyer",
+    "contact_form": "Formulari i kontaktit",
+    "contact_info": "Informacioni i kontaktit",
+    "note_form": "Formulari i shënimeve",
+    "breadcrumb": "Rruga e navigimit",
+    "testimonial_form": "Formulari i dëshmisë",
+    "select_all_messages": "Zgjidh të gjitha mesazhet"
+  },
+  "errors": {
+    "network": "Pa lidhje ose lidhje e paqëndrueshme. Kontrollo rrjetin dhe provo përsëri.",
+    "timeout": "Shërbimi ka vonuar shumë për t'u përgjigjur. Provo përsëri pas pak.",
+    "too_large": "Skedari është shumë i madh.",
+    "rate_limit": "Shumë kërkesa në pak kohë. Prit një minutë dhe provo përsëri.",
+    "unavailable": "Shërbimi nuk është i disponueshëm tani. Provo përsëri pas pak."
   }
 }

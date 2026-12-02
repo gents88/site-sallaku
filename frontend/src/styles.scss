@@ -1123,3 +1123,22 @@ app-my-saved-results {
 
 /* Lettore PDF ingrandito (ricerca PDF): la barra in basso del sito non deve coprire i comandi. */
 body.pdf-reader-max .bottom-tabbar { display: none !important; }
+
+/* ── Aree di tocco da almeno 44×44 px per il chrome condiviso, solo su schermi touch ─────────────────────
+   Icone e pulsanti crescono davvero (min-size); i collegamenti di testo restano com'erano e allargano solo
+   l'area cliccabile con un pseudo-elemento, così la barra e le briciole non cambiano altezza. */
+@media (pointer: coarse) {
+  .nav-logo, .footer-logo, .social-link, .social-share__btn, .close-btn, .tt,
+  .lang-current, .navbar .mat-mdc-icon-button {
+    min-width: 44px !important; min-height: 44px !important;
+  }
+  .nav-logo, .footer-logo, .social-link, .social-share__btn, .close-btn, .tt, .navbar .mat-mdc-icon-button {
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .nav-logo { width: 44px !important; height: 44px !important; }
+  .breadcrumb__link, .consent-link, .footer-nav a, .footer-legal a { position: relative; }
+  .breadcrumb__link::after, .consent-link::after, .footer-nav a::after, .footer-legal a::after {
+    content: ''; position: absolute; left: -11px; right: -11px; top: 50%; height: 44px; transform: translateY(-50%);
+  }
+  .cbtn, .footer-legal__cookie-btn { min-height: 44px !important; }
+}

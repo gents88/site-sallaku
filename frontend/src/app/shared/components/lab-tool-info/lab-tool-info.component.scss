@@ -70,3 +70,10 @@
     }
   }
 }
+
+/* Schermi touch: i collegamenti agli altri strumenti e alle guide hanno un'area di tocco da 44 px */
+@media (pointer: coarse) {
+  .lab-info__links a, [class*='__links'] a {
+    display: inline-flex; align-items: center; min-height: 44px;
+  }
+}

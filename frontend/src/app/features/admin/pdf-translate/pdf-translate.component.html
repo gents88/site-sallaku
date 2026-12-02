@@ -19,7 +19,7 @@
       </p>
 
       <div class="hero-actions">
-        <button class="btn-primary hero-cta" (click)="scrollToUpload()">
+        <button type="button" class="btn-primary hero-cta" (click)="scrollToUpload()">
           {{ 'pdf_translate.cta_primary' | translate }}
         </button>
       </div>
@@ -74,10 +74,10 @@
             <span class="workspace-banner-filename">{{ workspaceItem()!.filename }}</span>
           </div>
           <div class="workspace-banner-actions">
-            <button class="workspace-btn primary" (click)="useWorkspaceFile()">
+            <button type="button" class="workspace-btn primary" (click)="useWorkspaceFile()">
               {{ 'pdf_translate.workspace_banner_use' | translate }}
             </button>
-            <button class="workspace-btn" (click)="dismissWorkspaceBanner()">
+            <button type="button" class="workspace-btn" (click)="dismissWorkspaceBanner()">
               {{ 'pdf_translate.workspace_banner_dismiss' | translate }}
             </button>
           </div>
@@ -88,7 +88,7 @@
       <div class="mode-section">
         <label class="section-label">{{ 'pdf_translate.label_mode' | translate }}</label>
         <div class="mode-group">
-          <button class="mode-btn" [class.active]="mode() === 'high_fidelity'" (click)="mode.set('high_fidelity')">
+          <button type="button" class="mode-btn" [class.active]="mode() === 'high_fidelity'" (click)="mode.set('high_fidelity')">
             <span class="mode-icon">🎯</span>
             <div class="mode-info">
               <span class="mode-name">{{ 'pdf_translate.mode_high_fidelity' | translate }}</span>
@@ -96,7 +96,7 @@
             </div>
             @if (mode() === 'high_fidelity') { <span class="mode-check">✓</span> }
           </button>
-          <button class="mode-btn" [class.active]="mode() === 'standard'" (click)="mode.set('standard')">
+          <button type="button" class="mode-btn" [class.active]="mode() === 'standard'" (click)="mode.set('standard')">
             <span class="mode-icon">⚡</span>
             <div class="mode-info">
               <span class="mode-name">{{ 'pdf_translate.mode_standard' | translate }}</span>
@@ -112,7 +112,7 @@
         <label class="section-label">{{ 'pdf_translate.label_language' | translate }}</label>
         <div class="lang-grid">
           @for (lang of languages; track lang.value) {
-            <button
+            <button type="button"
               class="lang-btn"
               [class.active]="selectedLanguage() === lang.value"
               (click)="selectLanguage(lang.value)"
@@ -153,7 +153,7 @@
             <span class="file-name">{{ fileInfo()!.name }}</span>
             <span class="file-size">{{ fileInfo()!.size }}</span>
           </div>
-          <button class="file-remove-btn" (click)="removeFile()" [attr.aria-label]="'pdf_translate.remove_file' | translate">✕</button>
+          <button type="button" class="file-remove-btn" (click)="removeFile()" [attr.aria-label]="'pdf_translate.remove_file' | translate">✕</button>
         </div>
       }
 
@@ -175,7 +175,7 @@
 
       <app-ai-quota />
       <app-offline-tool-hint />
-      <button
+      <button type="button"
         class="btn-translate"
         [disabled]="!file() || loading() || !network.online()"
         (click)="translate()"
@@ -244,7 +244,7 @@
         <span class="retranslate-label">{{ 'pdf_translate.switch_language' | translate }}</span>
         <div class="retranslate-langs">
           @for (lang of retranslateLangs(); track lang.value) {
-            <button
+            <button type="button"
               class="retranslate-lang-btn"
               [disabled]="loading()"
               (click)="retranslate(lang.value)"
@@ -265,7 +265,7 @@
           </div>
           <div class="pane-body pane-body--pdf">
             @if (originalPdfUrl(); as src) {
-              <iframe class="pdf-iframe" [src]="src" title="Original PDF"></iframe>
+              <iframe class="pdf-iframe" [src]="src" [attr.title]="'a11y.pdf_original' | translate"></iframe>
             } @else {
               <pre class="preview-text">{{ res.originalText }}</pre>
             }
@@ -283,7 +283,7 @@
           </div>
           <div class="pane-body pane-body--pdf">
             @if (translatedPdfUrl(); as src) {
-              <iframe class="pdf-iframe" [src]="src" title="Translated PDF"></iframe>
+              <iframe class="pdf-iframe" [src]="src" [attr.title]="'a11y.pdf_translated' | translate"></iframe>
             } @else {
               <pre class="preview-text">{{ res.translatedText }}</pre>
             }
@@ -297,7 +297,7 @@
         <div class="download-grid">
 
           @if (res.pdfBase64) {
-            <button class="download-btn primary-dl" (click)="downloadPdf()">
+            <button type="button" class="download-btn primary-dl" (click)="downloadPdf()">
               <span class="dl-icon">📥</span>
               <div class="dl-info">
                 <span class="dl-name">{{ 'pdf_translate.dl_pdf_name' | translate }}</span>
@@ -306,7 +306,7 @@
             </button>
           }
 
-          <button class="download-btn secondary-dl" (click)="downloadText(res.translatedText)">
+          <button type="button" class="download-btn secondary-dl" (click)="downloadText(res.translatedText)">
             <span class="dl-icon">📝</span>
             <div class="dl-info">
               <span class="dl-name">{{ 'pdf_translate.dl_txt_name' | translate }}</span>
@@ -314,7 +314,7 @@
             </div>
           </button>
 
-          <button class="download-btn ghost-dl" (click)="copyText(res.translatedText)">
+          <button type="button" class="download-btn ghost-dl" (click)="copyText(res.translatedText)">
             <span class="dl-icon">{{ copied() ? '✓' : '📋' }}</span>
             <div class="dl-info">
               <span class="dl-name">{{ copied() ? ('pdf_translate.dl_copied_name' | translate) : ('pdf_translate.dl_copy_name' | translate) }}</span>
@@ -322,7 +322,7 @@
             </div>
           </button>
 
-          <button class="download-btn ghost-dl" (click)="sendToWorkspace()">
+          <button type="button" class="download-btn ghost-dl" (click)="sendToWorkspace()">
             <span class="dl-icon">{{ justSent() ? '✓' : '🔗' }}</span>
             <div class="dl-info">
               <span class="dl-name">{{ justSent() ? ('pdf_translate.dl_sent_name' | translate) : ('pdf_translate.dl_send_workspace_name' | translate) }}</span>
@@ -330,7 +330,7 @@
             </div>
           </button>
 
-          <button class="download-btn ghost-dl" (click)="saveToAccount()" [disabled]="saving()">
+          <button type="button" class="download-btn ghost-dl" (click)="saveToAccount()" [disabled]="saving()">
             <span class="dl-icon">{{ justSaved() ? '✓' : '💾' }}</span>
             <div class="dl-info">
               <span class="dl-name">
@@ -349,7 +349,7 @@
       </div>
 
       <div class="result-footer">
-        <button class="btn-ghost-reset" (click)="reset()">{{ 'pdf_translate.btn_translate_another' | translate }}</button>
+        <button type="button" class="btn-ghost-reset" (click)="reset()">{{ 'pdf_translate.btn_translate_another' | translate }}</button>
       </div>
 
     </section>

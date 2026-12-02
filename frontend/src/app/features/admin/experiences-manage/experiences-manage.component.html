@@ -4,7 +4,7 @@
       <a routerLink="/dashboard" class="back-link"><mat-icon>arrow_back</mat-icon> {{ 'admin.dashboard' | translate }}</a>
       <h1>{{ 'experiences_manage.title' | translate }}</h1>
     </div>
-    <button mat-raised-button color="primary" (click)="openCreate()">
+    <button type="button" mat-raised-button color="primary" (click)="openCreate()">
       <mat-icon>add</mat-icon> {{ 'experiences_manage.new' | translate }}
     </button>
   </header>
@@ -64,7 +64,7 @@
           <mat-chip-grid #grid>
             @for (tech of technologies; track tech) {
               <mat-chip [removable]="true" (removed)="removeTech(tech)">
-                {{ tech }}<button matChipRemove><mat-icon>cancel</mat-icon></button>
+                {{ tech }}<button type="button" matChipRemove><mat-icon>cancel</mat-icon></button>
               </mat-chip>
             }
           </mat-chip-grid>
@@ -103,10 +103,10 @@
             <p>{{ exp.description | slice:0:120 }}…</p>
           </div>
           <div class="list-item__actions">
-            <button mat-icon-button (click)="move(i, -1)" [disabled]="first || reordering" [attr.aria-label]="('projects_manage.move_up' | translate) + ': ' + exp.role"><app-nav-icon name="arrow-up" /></button>
-            <button mat-icon-button (click)="move(i, 1)" [disabled]="last || reordering" [attr.aria-label]="('projects_manage.move_down' | translate) + ': ' + exp.role"><app-nav-icon name="arrow-down" /></button>
-            <button mat-icon-button (click)="openEdit(exp)" [attr.aria-label]="'common.edit' | translate"><mat-icon>edit</mat-icon></button>
-            <button mat-icon-button color="warn" (click)="delete(exp._id)" [attr.aria-label]="'common.delete' | translate"><mat-icon>delete</mat-icon></button>
+            <button type="button" mat-icon-button (click)="move(i, -1)" [disabled]="first || reordering" [attr.aria-label]="('projects_manage.move_up' | translate) + ': ' + exp.role"><app-nav-icon name="arrow-up" /></button>
+            <button type="button" mat-icon-button (click)="move(i, 1)" [disabled]="last || reordering" [attr.aria-label]="('projects_manage.move_down' | translate) + ': ' + exp.role"><app-nav-icon name="arrow-down" /></button>
+            <button type="button" mat-icon-button (click)="openEdit(exp)" [attr.aria-label]="'common.edit' | translate"><mat-icon>edit</mat-icon></button>
+            <button type="button" mat-icon-button color="warn" (click)="delete(exp._id)" [attr.aria-label]="'common.delete' | translate"><mat-icon>delete</mat-icon></button>
           </div>
         </div>
       }

@@ -21,6 +21,9 @@
     "main_aria": "Navegação principal",
     "bottom_aria": "Navegação rápida"
   },
+  "lang_switcher": {
+    "aria": "Mudar de idioma"
+  },
   "sidebar": {
     "collapse_menu": "Recolher o menu lateral",
     "expand_menu": "Expandir o menu lateral",
@@ -1088,7 +1091,8 @@
     "prev_slide": "Diapositivo anterior",
     "next_slide": "Diapositivo seguinte",
     "seo_title": "Gerador de Apresentações com IA",
-    "seo_description": "Gerador de apresentações com IA: crie diapositivos a partir de um tema em segundos, com títulos, tópicos e notas. De 5 a 20 diapositivos, grátis."
+    "seo_description": "Gerador de apresentações com IA: crie diapositivos a partir de um tema em segundos, com títulos, tópicos e notas. De 5 a 20 diapositivos, grátis.",
+    "topic_placeholder": "Ex.  O futuro das energias renováveis: solar, eólica e hidrogénio\nEx.  Estratégias eficazes para liderar uma equipa remota\nEx.  Criar um negócio SaaS sustentável em 2026"
   },
   "ai_formatter": {
     "title": "Formatador IA",
@@ -1983,7 +1987,23 @@
     "notify_label": "Quando sair, enviar uma newsletter aos subscritores",
     "scheduled_badge": "Agendado",
     "scheduled_msg": "Artigo agendado.",
-    "schedule_past": "Escolhe uma data e hora no futuro."
+    "schedule_past": "Escolhe uma data e hora no futuro.",
+    "pdf_upload": {
+      "step": "Passo 1",
+      "title": "Carregue um PDF e gere um rascunho",
+      "intro": "Escolha o idioma de saída, carregue um PDF e deixe a IA preparar um rascunho de artigo que pode editar antes de publicar.",
+      "select": "Escolher PDF",
+      "language": "Idioma",
+      "instructions": "Instruções opcionais para a IA",
+      "instructions_ph": "Exemplo: foque nas ideias técnicas e mantenha um tom prático.",
+      "uploading": "A carregar o PDF…",
+      "generating": "PDF carregado. A IA está a escrever o artigo…",
+      "hint": "Formato aceite: PDF. Tamanho máximo: {{max}} MB.",
+      "generate": "Gerar rascunho",
+      "err_type": "Só são permitidos ficheiros PDF.",
+      "err_size": "O ficheiro escolhido excede {{max}} MB.",
+      "err_none": "Escolha um PDF antes de gerar o rascunho."
+    }
   },
   "privacy": {
     "title": "Política de Privacidade",
@@ -4224,5 +4244,24 @@
     "headline_lead": "Crio experiências",
     "headline_accent": "digitais",
     "h1_suffix": "programador Angular sénior e criador de ferramentas gratuitas"
+  },
+  "a11y": {
+    "pdf_preview": "Pré-visualização do PDF",
+    "image_preview": "Pré-visualização da imagem",
+    "pdf_original": "PDF original",
+    "pdf_translated": "PDF traduzido",
+    "contact_form": "Formulário de contacto",
+    "contact_info": "Informações de contacto",
+    "note_form": "Formulário de notas",
+    "breadcrumb": "Caminho de navegação",
+    "testimonial_form": "Formulário de testemunho",
+    "select_all_messages": "Selecionar todas as mensagens"
+  },
+  "errors": {
+    "network": "Sem ligação ou ligação instável. Verifique a rede e tente novamente.",
+    "timeout": "O serviço demorou demasiado a responder. Tente novamente daqui a pouco.",
+    "too_large": "O ficheiro é demasiado grande.",
+    "rate_limit": "Demasiados pedidos em pouco tempo. Aguarde um minuto e tente novamente.",
+    "unavailable": "O serviço não está disponível neste momento. Tente novamente daqui a pouco."
   }
 }

@@ -18,8 +18,8 @@
           <span class="cp-search-icon">🔍</span>
           <input class="cp-search" type="search" [placeholder]="'convert.search_placeholder' | translate"
                  [value]="searchQuery()"
-                 (input)="searchQuery.set($any($event.target).value)">
-          <button *ngIf="searchQuery()" class="cp-search-clear" (click)="searchQuery.set('')" aria-label="×">✕</button>
+                 (input)="searchQuery.set(val($event))">
+          <button type="button" *ngIf="searchQuery()" class="cp-search-clear" (click)="searchQuery.set('')" aria-label="×">✕</button>
         </div>
       </header>
 
@@ -36,7 +36,7 @@
           <div class="cp-grid">
             @for (item of favoriteItems(); track item.id) {
               <div class="cp-card cp-card--fav">
-                <button class="cp-card-main" (click)="open(item)">
+                <button type="button" class="cp-card-main" (click)="open(item)">
                   <div class="cp-card-badges">
                     <span class="cp-badge" [attr.data-fmt]="item.from">{{ item.from }}</span>
                     <span class="cp-arrow">→</span>
@@ -45,8 +45,8 @@
                   <span class="cp-card-label">{{ item.label | translate }}</span>
                 </button>
                 <!-- Pulsante fratello (non annidato) del pulsante principale: un controllo
-                     dentro un altro <button> è HTML non valido e rompe l'idratazione. -->
-                <button class="cp-fav cp-fav--active"
+                     dentro un altro <button type="button"> è HTML non valido e rompe l'idratazione. -->
+                <button type="button" class="cp-fav cp-fav--active"
                         [attr.aria-label]="'convert.remove_fav' | translate"
                         (click)="toggleFav($event, item.id)">★</button>
               </div>
@@ -60,7 +60,7 @@
         <div class="cp-empty">
           <span class="cp-empty-icon">🔍</span>
           <p>{{ 'convert.no_results' | translate: { query: searchQuery() } }}</p>
-          <button class="cp-btn-ghost" (click)="searchQuery.set('')">{{ 'convert.show_all' | translate }}</button>
+          <button type="button" class="cp-btn-ghost" (click)="searchQuery.set('')">{{ 'convert.show_all' | translate }}</button>
         </div>
       }
 
@@ -78,7 +78,7 @@
           <div class="cp-grid">
             @for (item of g.items; track item.id) {
               <div class="cp-card" [class.cp-card--fav]="favorites().has(item.id)">
-                <button class="cp-card-main" (click)="open(item)">
+                <button type="button" class="cp-card-main" (click)="open(item)">
                   <div class="cp-card-badges">
                     <span class="cp-badge" [attr.data-fmt]="item.from">{{ item.from }}</span>
                     <span class="cp-arrow">→</span>
@@ -86,7 +86,7 @@
                   </div>
                   <span class="cp-card-label">{{ item.label | translate }}</span>
                 </button>
-                <button class="cp-fav"
+                <button type="button" class="cp-fav"
                         [class.cp-fav--active]="favorites().has(item.id)"
                         [attr.aria-label]="(favorites().has(item.id) ? 'convert.remove_fav' : 'convert.add_fav') | translate"
                         (click)="toggleFav($event, item.id)">
@@ -115,7 +115,7 @@
             <h2>{{ selectedDef()?.label | translate }}</h2>
             <small class="md-step-label">{{ 'convert.step' | translate }} {{ step() === 'preview' ? '1' : '2' }} {{ 'convert.step_of' | translate }} 2</small>
           </div>
-          <button #modalCloseBtn class="x" (click)="tryClose()" [attr.aria-label]="'convert.close' | translate">✕</button>
+          <button type="button" #modalCloseBtn class="x" (click)="tryClose()" [attr.aria-label]="'convert.close' | translate">✕</button>
         </header>
 
         <div class="st">
@@ -181,8 +181,8 @@
 
               <article class="pv" *ngIf="file()">
                 <h3>{{ 'convert.preview_title' | translate }}</h3>
-                <iframe *ngIf="kind() === 'pdf' && pdf()" [src]="pdf()" class="fr" title="PDF preview"></iframe>
-                <img *ngIf="kind() === 'image' && img()" [src]="img()" class="im" alt="preview">
+                <iframe *ngIf="kind() === 'pdf' && pdf()" [src]="pdf()" class="fr" [attr.title]="'a11y.pdf_preview' | translate"></iframe>
+                <img *ngIf="kind() === 'image' && img()" [src]="img()" class="im" [alt]="'a11y.image_preview' | translate">
                 <pre *ngIf="(kind() === 'text' || kind() === 'base64') && txt()" class="tx">{{ txt() }}</pre>
                 <p *ngIf="kind() === 'unknown'" class="pv-unknown">{{ 'convert.preview_unavailable' | translate }}</p>
                 <p *ngIf="hint()" class="hint">{{ hint() }}</p>
@@ -227,8 +227,8 @@
             </ng-container>
 
             <div class="ac">
-              <button class="btn btn-s" (click)="tryClose()">{{ 'convert.cancel' | translate }}</button>
-              <button class="btn btn-p" [disabled]="!hasSelection()" (click)="confirm()">{{ 'convert.continue_btn' | translate }}</button>
+              <button type="button" class="btn btn-s" (click)="tryClose()">{{ 'convert.cancel' | translate }}</button>
+              <button type="button" class="btn btn-p" [disabled]="!hasSelection()" (click)="confirm()">{{ 'convert.continue_btn' | translate }}</button>
             </div>
           </section>
 
@@ -285,8 +285,8 @@
             </div>
 
             <div class="ac">
-              <button class="btn btn-s" [disabled]="run()" (click)="back()">{{ 'convert.back' | translate }}</button>
-              <button class="btn btn-p" [disabled]="!canConvert() || run()" (click)="convert()">
+              <button type="button" class="btn btn-s" [disabled]="run()" (click)="back()">{{ 'convert.back' | translate }}</button>
+              <button type="button" class="btn btn-p" [disabled]="!canConvert() || run()" (click)="convert()">
                 {{ (run() ? 'convert.converting' : 'convert.convert_now') | translate }}
               </button>
             </div>

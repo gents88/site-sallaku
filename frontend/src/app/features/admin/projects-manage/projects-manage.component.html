@@ -4,7 +4,7 @@
       <a routerLink="/dashboard" class="back-link"><mat-icon>arrow_back</mat-icon> {{ 'admin.dashboard' | translate }}</a>
       <h1>{{ 'projects_manage.title' | translate }}</h1>
     </div>
-    <button mat-raised-button color="primary" (click)="openCreate()">
+    <button type="button" mat-raised-button color="primary" (click)="openCreate()">
       <mat-icon>add</mat-icon> {{ 'projects_manage.new' | translate }}
     </button>
   </header>
@@ -71,7 +71,7 @@
           <mat-chip-grid #techGrid>
             @for (tech of technologies; track tech) {
               <mat-chip [removable]="true" (removed)="removeChip('technologies', tech)">
-                {{ tech }}<button matChipRemove><mat-icon>cancel</mat-icon></button>
+                {{ tech }}<button type="button" matChipRemove><mat-icon>cancel</mat-icon></button>
               </mat-chip>
             }
           </mat-chip-grid>
@@ -86,7 +86,7 @@
           <mat-chip-grid #imgGrid>
             @for (img of images; track img) {
               <mat-chip [removable]="true" (removed)="removeChip('images', img)">
-                {{ img | slice:0:40 }}…<button matChipRemove><mat-icon>cancel</mat-icon></button>
+                {{ img | slice:0:40 }}…<button type="button" matChipRemove><mat-icon>cancel</mat-icon></button>
               </mat-chip>
             }
           </mat-chip-grid>
@@ -132,16 +132,16 @@
           </div>
           <div class="list-item__actions">
             @if (project.featured) { <span class="badge" style="color:#6366f1">{{ 'projects_manage.featured_badge' | translate }}</span> }
-            <button mat-icon-button (click)="move(i, -1)" [disabled]="first || reordering" [attr.aria-label]="('projects_manage.move_up' | translate) + ': ' + project.title">
+            <button type="button" mat-icon-button (click)="move(i, -1)" [disabled]="first || reordering" [attr.aria-label]="('projects_manage.move_up' | translate) + ': ' + project.title">
               <app-nav-icon name="arrow-up" />
             </button>
-            <button mat-icon-button (click)="move(i, 1)" [disabled]="last || reordering" [attr.aria-label]="('projects_manage.move_down' | translate) + ': ' + project.title">
+            <button type="button" mat-icon-button (click)="move(i, 1)" [disabled]="last || reordering" [attr.aria-label]="('projects_manage.move_down' | translate) + ': ' + project.title">
               <app-nav-icon name="arrow-down" />
             </button>
-            <button mat-icon-button (click)="openEdit(project)" [attr.title]="'common.edit' | translate">
+            <button type="button" mat-icon-button (click)="openEdit(project)" [attr.title]="'common.edit' | translate">
               <mat-icon>edit</mat-icon>
             </button>
-            <button mat-icon-button color="warn" (click)="delete(project._id)" [attr.title]="'common.delete' | translate">
+            <button type="button" mat-icon-button color="warn" (click)="delete(project._id)" [attr.title]="'common.delete' | translate">
               <mat-icon>delete</mat-icon>
             </button>
           </div>

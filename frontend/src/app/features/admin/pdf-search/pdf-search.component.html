@@ -313,7 +313,7 @@
           @if (readerPanel() === 'search') {
             <div class="reader-panel" role="search">
               <form class="reader-search-row" (submit)="$event.preventDefault(); runTextSearch()">
-                <input type="search" #readerSearchInput [value]="textQuery()" (input)="textQuery.set($any($event.target).value)"
+                <input type="search" #readerSearchInput [value]="textQuery()" (input)="textQuery.set(val($event))"
                   [placeholder]="'pdf_search.reader_search_placeholder' | translate" [attr.aria-label]="'pdf_search.reader_search' | translate" autocomplete="off" />
                 <button type="submit" class="reader-btn" [attr.aria-label]="'pdf_search.reader_search' | translate">🔍</button>
                 <button type="button" class="reader-btn" (click)="stepTextMatch(-1)" [disabled]="textMatches().length < 2" [attr.aria-label]="'pdf_search.reader_prev_match' | translate">↑</button>
@@ -391,7 +391,7 @@
                 <p>{{ 'pdf_search.preview_timeout' | translate }}</p>
               </div>
             } @else if (previewUrl(); as src) {
-              <iframe class="pdf-iframe" [src]="src" title="PDF preview" (load)="onPreviewLoaded()"></iframe>
+              <iframe class="pdf-iframe" [src]="src" [attr.title]="'a11y.pdf_preview' | translate" (load)="onPreviewLoaded()"></iframe>
             }
           }
         </div>
@@ -401,7 +401,7 @@
           <div class="canvas-page-nav">
             <button type="button" (click)="prevCanvasPage()" [disabled]="canvasPageNum() <= 1" [attr.aria-label]="'pdf_search.preview_prev_page' | translate">‹</button>
             <span class="page-jump">
-              <input type="number" min="1" [max]="canvasNumPages()" [value]="canvasPageNum()" (change)="goToCanvasPage($any($event.target).value)" [attr.aria-label]="'pdf_search.preview_goto_page' | translate" />
+              <input type="number" min="1" [max]="canvasNumPages()" [value]="canvasPageNum()" (change)="goToCanvasPage(val($event))" [attr.aria-label]="'pdf_search.preview_goto_page' | translate" />
               / {{ canvasNumPages() }}
             </span>
             <button type="button" (click)="nextCanvasPage()" [disabled]="canvasPageNum() >= canvasNumPages()" [attr.aria-label]="'pdf_search.preview_next_page' | translate">›</button>

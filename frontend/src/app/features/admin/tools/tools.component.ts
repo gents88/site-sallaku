@@ -12,6 +12,7 @@ import { LabActivityService } from '../../../core/services/lab-activity.service'
 import { WorkspaceService } from '../../../core/services/workspace.service';
 import { labToolEntry, labToolsAccepting, workspaceInput } from '../../../core/navigation/lab-tools';
 import { NavEntry } from '../../../core/navigation/nav-registry';
+import { labSchemaParts } from './tools-schema';
 
 interface ToolCard {
   id: string;
@@ -380,31 +381,13 @@ export class ToolsComponent implements OnInit {
       '@type': 'CollectionPage',
       name: 'AI & PDF Tools',
       description: 'Free document and image tools that run in your browser: sign PDF, compress PDF, HEIC to JPG, QR codes, PDF translator, AI slides generator, text formatter, PDF summarizer, OCR and converters.',
-      url: 'https://gentsallaku.it/lab',
-      provider: { '@type': 'Person', name: 'Gent Sallaku', url: 'https://gentsallaku.it' },
-      hasPart: [
-        { '@type': 'WebApplication', name: 'AI PDF Translator', url: 'https://gentsallaku.it/lab/pdf-translate', applicationCategory: 'UtilitiesApplication' },
-        { '@type': 'WebApplication', name: 'AI Slides Generator', url: 'https://gentsallaku.it/lab/ai-ppt', applicationCategory: 'PresentationApplication' },
-        { '@type': 'WebApplication', name: 'AI Document Formatter', url: 'https://gentsallaku.it/lab/ai-formatter', applicationCategory: 'UtilitiesApplication' },
-        { '@type': 'WebApplication', name: 'AI PDF Summarizer', url: 'https://gentsallaku.it/lab/pdf-summary', applicationCategory: 'UtilitiesApplication' },
-        { '@type': 'WebApplication', name: 'File Converter', url: 'https://gentsallaku.it/lab/convert', applicationCategory: 'UtilitiesApplication' },
-        { '@type': 'WebApplication', name: 'PDF Editor', url: 'https://gentsallaku.it/lab/pdf-editor', applicationCategory: 'UtilitiesApplication' },
-        { '@type': 'WebApplication', name: 'PDF Viewer', url: 'https://gentsallaku.it/lab/viewer', applicationCategory: 'UtilitiesApplication' },
-        { '@type': 'WebApplication', name: 'Document Editor', url: 'https://gentsallaku.it/lab/editor', applicationCategory: 'UtilitiesApplication' },
-        { '@type': 'WebApplication', name: 'OCR — Text Recognition', url: 'https://gentsallaku.it/lab/ocr', applicationCategory: 'UtilitiesApplication' },
-        { '@type': 'WebApplication', name: 'Document Scanner', url: 'https://gentsallaku.it/lab/scanner', applicationCategory: 'UtilitiesApplication' },
-        { '@type': 'WebApplication', name: 'PDF Search', url: 'https://gentsallaku.it/lab/pdf-search', applicationCategory: 'UtilitiesApplication' },
-        { '@type': 'WebApplication', name: 'My PDF Library', url: 'https://gentsallaku.it/lab/library', applicationCategory: 'UtilitiesApplication' },
-        { '@type': 'WebApplication', name: 'Workflow', url: 'https://gentsallaku.it/lab/workspace', applicationCategory: 'UtilitiesApplication' },
-        { '@type': 'WebApplication', name: 'Sign PDF', url: 'https://gentsallaku.it/lab/sign-pdf', applicationCategory: 'UtilitiesApplication' },
-        { '@type': 'WebApplication', name: 'Compress PDF', url: 'https://gentsallaku.it/lab/compress-pdf', applicationCategory: 'UtilitiesApplication' },
-        { '@type': 'WebApplication', name: 'HEIC to JPG, Image Resizer and Compressor', url: 'https://gentsallaku.it/lab/image-tools', applicationCategory: 'MultimediaApplication' },
-        { '@type': 'WebApplication', name: 'QR Code Generator', url: 'https://gentsallaku.it/lab/qr-code', applicationCategory: 'UtilitiesApplication' },
-      ],
+      url: `${SITE_ORIGIN}/lab`,
+      provider: { '@type': 'Person', name: 'Gent Sallaku', url: SITE_ORIGIN },
+      hasPart: labSchemaParts(SITE_ORIGIN),
     },
     this.seo.breadcrumb([
-      { name: this.translate.instant('nav.home'), url: 'https://gentsallaku.it/' },
-      { name: this.translate.instant('sidebar.lab'), url: 'https://gentsallaku.it/lab' },
+      { name: this.translate.instant('nav.home'), url: `${SITE_ORIGIN}/` },
+      { name: this.translate.instant('sidebar.lab'), url: `${SITE_ORIGIN}/lab` },
     ]),
     ]);
   }
