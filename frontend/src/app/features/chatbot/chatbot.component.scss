@@ -1010,6 +1010,8 @@
    chat finirebbero sovrapposti/nascosti sotto di essa. */
 @media (max-width: 900px) {
   .cb-fab { bottom: calc(28px + var(--bottom-tabbar-height, 60px) + env(safe-area-inset-bottom, 0px)); }
+  /* Banner cookie aperto: il FAB gli finirebbe sopra «Accetta tutto» (iPhone SE / 320 px). Torna a banner chiuso. */
+  :host-context(html[data-cookie-banner-open]) .cb-fab { display: none; }
   .cb-panel,
   .cb-teaser { bottom: calc(102px + var(--bottom-tabbar-height, 60px) + env(safe-area-inset-bottom, 0px)); }
 

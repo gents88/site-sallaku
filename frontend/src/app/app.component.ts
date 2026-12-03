@@ -447,6 +447,8 @@ import { ProfilePhotoComponent } from './shared/components/profile-photo/profile
        drawer e modale login. */
     @media (max-width: 900px) {
       .back-to-top { bottom: calc(100px + var(--bottom-tabbar-height, 60px) + env(safe-area-inset-bottom, 0px)); }
+      /* Banner cookie aperto: «torna su» gli finiva sopra «Accetta tutto» (320 px). Riappare a banner chiuso. */
+      :host-context(html[data-cookie-banner-open]) .back-to-top { display: none; }
     }
     @media (max-width: 480px) {
       .back-to-top { bottom: calc(90px + var(--bottom-tabbar-height, 60px) + env(safe-area-inset-bottom, 0px)); right: 18px; }

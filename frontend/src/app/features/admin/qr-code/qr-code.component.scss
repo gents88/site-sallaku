@@ -14,7 +14,7 @@
 }
 .type-chip--on { background: var(--accent, #5b52f0); border-color: var(--accent, #5b52f0); color: #fff; }
 
-.layout { display: grid; grid-template-columns: 1fr 360px; gap: 1.1rem; align-items: start; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 1.1rem; align-items: start; }
 .col-preview { position: sticky; top: calc(var(--navbar-height, 72px) + 1rem); }
 
 .cp-panel {
@@ -68,7 +68,7 @@
 .empty p { margin: 0; font-size: .88rem; }
 
 @media (max-width: 800px) {
-  .layout { grid-template-columns: 1fr; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
   .col-preview { position: static; }
 }
 @media (max-width: 600px) {

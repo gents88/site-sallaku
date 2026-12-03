@@ -72,6 +72,11 @@ export class TestimonialsComponent implements OnInit, AfterViewInit, OnDestroy {
       description: this.translate.instant('testimonials.subtitle'),
       url: pageUrl,
     });
+    // Subito (anche nel prerender): se comparisse solo dopo la risposta dell'API, la pagina scivolerebbe di 24 px.
+    this.breadcrumbItems = [
+      { label: this.translate.instant('nav.home'), path: '/' },
+      { label: this.translate.instant('testimonials.title') },
+    ];
 
     this.load();
   }
@@ -110,7 +115,9 @@ export class TestimonialsComponent implements OnInit, AfterViewInit, OnDestroy {
         this.seo.setNoIndex((res.total ?? res.data?.length ?? 0) === 0);
       },
       error: () => {
-        this.loading.set(false);
+        // Nel prerender l'API non c'è: la pagina resta in «caricamento» invece di dichiarare «nessuna testimonianza»,
+        // così all'arrivo dei dati veri il modulo sotto non scivola (layout shift) e il testo non è falso.
+        if (isPlatformBrowser(this.platformId)) this.loading.set(false);
       },
     });
   }
@@ -147,10 +154,6 @@ export class TestimonialsComponent implements OnInit, AfterViewInit, OnDestroy {
       })),
     ];
     this.seo.injectJsonLd(nodes);
-    this.breadcrumbItems = [
-      { label: homeLabel, path: '/' },
-      { label: title },
-    ];
   }
 
   submit(): void {
