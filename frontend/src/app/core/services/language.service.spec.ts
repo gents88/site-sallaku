@@ -5,6 +5,8 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
+import { signal } from '@angular/core';
+import { ConsentService } from './consent.service';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LanguageService, STORAGE_KEY, resolveInitialLanguage } from './language.service';
 import { translationUrl } from '../i18n/translate-loader-options';
@@ -25,9 +27,12 @@ describe('LanguageService', () => {
     fetchMock.mockRejectedValue(new Error('network unavailable'));
   }
 
+  let preferences = signal(true);
+
   function configure(): void {
     TestBed.configureTestingModule({
       providers: [
+        { provide: ConsentService, useValue: { preferencesAllowed: preferences.asReadonly() } },
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: Router, useValue: { url: '/', navigateByUrl: vi.fn().mockResolvedValue(true) } },
@@ -41,6 +46,7 @@ describe('LanguageService', () => {
   }
 
   beforeEach(() => {
+    preferences = signal(true);
     localStorage.clear();
     fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
@@ -73,10 +79,39 @@ describe('LanguageService', () => {
     vi.restoreAllMocks();
   });
 
+  it('senza consenso alle preferenze non contatta il servizio di geolocalizzazione', async () => {
+    preferences.set(false);
+    mockIpCountry('AL');
+    configure();
+    TestBed.inject(LanguageService);
+    TestBed.tick();
+
+    await flushAsync();
+
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('se il consenso arriva dopo, la ricerca parte allora', async () => {
+    preferences.set(false);
+    mockIpCountry('AL');
+    const service = (configure(), TestBed.inject(LanguageService));
+    TestBed.tick();
+    await flushAsync();
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    preferences.set(true);
+    TestBed.tick();
+    await flushAsync();
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(service.current()).toBe('sq');
+  });
+
   it('detects Albania via IP geolocation and sets Albanian (sq)', async () => {
     mockIpCountry('AL');
     configure();
     const service = TestBed.inject(LanguageService);
+    TestBed.tick();
 
     await flushAsync();
 
@@ -87,6 +122,7 @@ describe('LanguageService', () => {
     mockIpCountry('XK');
     configure();
     const service = TestBed.inject(LanguageService);
+    TestBed.tick();
 
     await flushAsync();
 
@@ -97,6 +133,7 @@ describe('LanguageService', () => {
     mockIpCountry('JP');
     configure();
     const service = TestBed.inject(LanguageService);
+    TestBed.tick();
 
     await flushAsync();
 
@@ -108,6 +145,7 @@ describe('LanguageService', () => {
     vi.stubGlobal('navigator', { ...navigator, language: 'de-DE' });
     configure();
     const service = TestBed.inject(LanguageService);
+    TestBed.tick();
 
     await flushAsync();
 
@@ -119,6 +157,7 @@ describe('LanguageService', () => {
     vi.stubGlobal('navigator', { ...navigator, language: 'ja-JP' });
     configure();
     const service = TestBed.inject(LanguageService);
+    TestBed.tick();
 
     await flushAsync();
 
@@ -129,6 +168,7 @@ describe('LanguageService', () => {
     localStorage.setItem(STORAGE_KEY, 'fr');
     configure();
     const service = TestBed.inject(LanguageService);
+    TestBed.tick();
 
     await flushAsync();
 

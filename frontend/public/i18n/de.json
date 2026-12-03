@@ -360,7 +360,7 @@
     "necessary_desc": "Für den Betrieb der Website erforderlich: Sicherheit, Anmeldung und Speicherung dieser Auswahl.",
     "analytics_desc": "Helfen uns mit zusammengefassten Statistiken zu verstehen, wie die Website genutzt wird (Google Analytics).",
     "marketing_desc": "Dienen der Messung von Werbekampagnen und der Anzeige relevanter Werbung (Google Ads).",
-    "preferences_desc": "Speichern deine Einstellungen wie Sprache und Darstellung, um dein Erlebnis zu personalisieren.",
+    "preferences_desc": "Merken sich deine Auswahl, etwa Sprache und Erscheinungsbild. Wenn aktiv, wählen wir die Sprache nach deinem Land: Deine IP-Adresse wird an den Dienst ipwho.is gesendet.",
     "always_active": "Immer aktiv"
   },
   "skip": {

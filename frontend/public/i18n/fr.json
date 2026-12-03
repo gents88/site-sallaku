@@ -360,7 +360,7 @@
     "necessary_desc": "Indispensables au fonctionnement du site : sécurité, connexion et mémorisation de ces choix.",
     "analytics_desc": "Nous aident à comprendre comment le site est utilisé grâce à des statistiques agrégées (Google Analytics).",
     "marketing_desc": "Servent à mesurer les campagnes publicitaires et à afficher des annonces pertinentes (Google Ads).",
-    "preferences_desc": "Mémorisent vos choix, comme la langue et l'apparence, pour personnaliser votre expérience.",
+    "preferences_desc": "Mémorisent vos choix, comme la langue et l'apparence. Si elles sont activées, nous choisissons la langue selon votre pays : votre adresse IP est envoyée au service ipwho.is.",
     "always_active": "Toujours actifs"
   },
   "skip": {
