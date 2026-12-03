@@ -360,7 +360,7 @@
     "necessary_desc": "Required for the site to work: security, sign-in and remembering these choices.",
     "analytics_desc": "Help us understand how the site is used through aggregated statistics (Google Analytics).",
     "marketing_desc": "Used to measure ad campaigns and show relevant ads (Google Ads).",
-    "preferences_desc": "Remember your choices, such as language and appearance, to personalise your experience.",
+    "preferences_desc": "Remember your choices, such as language and appearance. When on, we pick your language from your country: your IP address is sent to the ipwho.is service.",
     "always_active": "Always active"
   },
   "skip": {

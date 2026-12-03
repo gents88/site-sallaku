@@ -360,7 +360,7 @@
     "necessary_desc": "Të domosdoshme për funksionimin e faqes: siguria, hyrja dhe ruajtja e këtyre zgjedhjeve.",
     "analytics_desc": "Na ndihmojnë të kuptojmë si përdoret faqja, me statistika të përmbledhura (Google Analytics).",
     "marketing_desc": "Përdoren për të matur fushatat reklamuese dhe për të shfaqur reklama të përshtatshme (Google Ads).",
-    "preferences_desc": "Mbajnë mend zgjedhjet e tua, si gjuha dhe pamja, për të personalizuar përvojën.",
+    "preferences_desc": "Mbajnë mend zgjedhjet e tua, si gjuha dhe pamja. Kur janë aktive, e zgjedhim gjuhën sipas shtetit tënd: adresa jote IP dërgohet te shërbimi ipwho.is.",
     "always_active": "Gjithmonë aktive"
   },
   "skip": {

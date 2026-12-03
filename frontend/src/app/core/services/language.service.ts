@@ -1,10 +1,11 @@
-import { DestroyRef, Injectable, signal, inject, PLATFORM_ID } from '@angular/core';
+import { DestroyRef, Injectable, effect, signal, inject, PLATFORM_ID, untracked } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { DOCUMENT } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
 import { ThemeService, type LanguageAccent } from './theme.service';
+import { ConsentService } from './consent.service';
 import { translationUrl } from '../i18n/translate-loader-options';
 
 export type Lang = 'it' | 'en' | 'sq' | 'es' | 'pt' | 'fr' | 'de';
@@ -94,6 +95,7 @@ export class LanguageService {
   private readonly doc = inject(DOCUMENT);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly consent = inject(ConsentService);
 
   /** Set true once a route was reached via an explicit /en/, /es/... prefix — blocks IP-geo from overriding it. */
   private urlLangExplicit = false;
@@ -105,13 +107,17 @@ export class LanguageService {
     this.translate.addLangs(ALL_LANGS);
     if (isPlatformBrowser(this.platformId)) {
       this.doc.documentElement.lang = this._current();
-      this.detectLanguageFromIP(true);
+      // La ricerca per IP manda l'indirizzo del visitatore a un servizio terzo (ipwho.is): parte solo con il consenso
+      // alle «preferenze» e, se arriva dopo, appena l'utente lo dà. Senza consenso vale la lingua del browser.
+      effect(() => {
+        if (this.consent.preferencesAllowed()) untracked(() => this.detectLanguageFromIP(true));
+      });
     }
     this.applyLanguageAccent(this._current());
   }
 
   /**
-   * On first visit (no stored preference), detect the user's country via a
+   * On first visit (no stored preference, and only with the «preferences» consent), detect the user's country via a
    * free IP-geolocation API and set the appropriate default language.
    * Albania / Kosovo → sq | Italy → it | everything else → en
    */
