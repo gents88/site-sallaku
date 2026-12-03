@@ -402,7 +402,7 @@ Documentazione interattiva su `/api/docs` (Swagger).
 - Token in localStorage; `authInterceptor` con retry su 401 + refresh; `errorInterceptor` globale.
 - `AuthGuard` su tutte le rotte `/dashboard`.
 - **Logout automatico** dopo 5 minuti di inattività (`inactivity.service.ts`) + sync logout multi-tab.
-- **CSP** definita lato host: ogni nuovo dominio esterno (es. `ipwho.is` per il geo-detect)
+- **CSP** definita lato host: ogni nuovo dominio esterno (es. un servizio di analytics)
   va aggiunto esplicitamente, altrimenti la richiesta viene bloccata.
 
 ---

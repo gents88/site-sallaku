@@ -363,7 +363,7 @@
     "necessary_desc": "Indispensabili per il funzionamento del sito: sicurezza, accesso e memorizzazione di queste scelte.",
     "analytics_desc": "Ci aiutano a capire come viene usato il sito, con statistiche aggregate (Google Analytics).",
     "marketing_desc": "Servono a misurare le campagne pubblicitarie e a mostrare annunci pertinenti (Google Ads).",
-    "preferences_desc": "Ricordano le tue scelte, come lingua e aspetto. Se attive, scegliamo la lingua dal tuo paese: il tuo indirizzo IP viene inviato al servizio ipwho.is.",
+    "preferences_desc": "Ricordano le tue scelte, come lingua e aspetto, per personalizzare l'esperienza.",
     "always_active": "Sempre attivi"
   },
   "footer": {
@@ -2027,7 +2027,7 @@
     "s7_title": "Strumenti \"Lab\" (PDF, traduzione, OCR e altri strumenti basati su IA)",
     "s7_body": "Gli strumenti disponibili nella sezione \"Lab\" elaborano i file che carichi (PDF, immagini, testo) esclusivamente per fornirti il risultato richiesto (es. riassunto, traduzione, conversione). I file vengono trattati sui nostri server e/o inoltrati a fornitori di intelligenza artificiale terzi (Google Gemini) per l'elaborazione, e non sono conservati oltre il tempo necessario a completare l'operazione, salvo che tu scelga volontariamente di salvarli in un'area personale del sito.",
     "s8_title": "Destinatari e trasferimento dei dati",
-    "s8_body": "I dati raccolti possono essere trattati dai seguenti fornitori terzi, in qualità di responsabili del trattamento: Railway (hosting di backend e database, infrastruttura cloud), Google LLC (Gemini AI, Analytics, invio email tramite Gmail SMTP), Cloudflare Inc. (protezione anti-spam Turnstile). Alcuni di questi fornitori possono trattare dati al di fuori dello Spazio Economico Europeo; in tal caso il trasferimento avviene sulla base di clausole contrattuali standard o di altre garanzie adeguate previste dalla normativa. Inoltre, solo se acconsenti alla categoria «preferenze» del banner cookie, il tuo indirizzo IP viene inviato al servizio di geolocalizzazione di terze parti ipwho.is al solo scopo di individuare il tuo paese e proporti la lingua più adatta. Senza consenso questo non avviene e la lingua è scelta in base al browser.",
+    "s8_body": "I dati raccolti possono essere trattati dai seguenti fornitori terzi, in qualità di responsabili del trattamento: Railway (hosting di backend e database, infrastruttura cloud), Google LLC (Gemini AI, Analytics, invio email tramite Gmail SMTP), Cloudflare Inc. (protezione anti-spam Turnstile). Alcuni di questi fornitori possono trattare dati al di fuori dello Spazio Economico Europeo; in tal caso il trasferimento avviene sulla base di clausole contrattuali standard o di altre garanzie adeguate previste dalla normativa.",
     "s9_title": "Periodo di conservazione",
     "s9_body": "I dati del modulo di contatto e delle conversazioni in live chat vengono conservati per il tempo necessario a gestire la richiesta e comunque non oltre 24 mesi, salvo obblighi di legge diversi. Le preferenze di cookie vengono conservate fino a revoca da parte dell'utente.",
     "s10_title": "I tuoi diritti",
@@ -2053,7 +2053,7 @@
     "marketing_title": "Cookie di marketing",
     "marketing_body": "Attualmente non utilizziamo cookie di marketing/pubblicità: gli strumenti Google Tag Manager e Google AdSense sono predisposti nel codice ma disattivati. Se in futuro venissero attivati, ti verrà richiesto un nuovo consenso specifico.",
     "preferences_title": "Cookie di preferenze",
-    "preferences_body": "Utilizzati per ricordare alcune tue preferenze di visualizzazione (es. tema chiaro/scuro), previo consenso. Se attivi questa categoria, la lingua può essere scelta in base al tuo paese: il tuo indirizzo IP viene inviato al servizio di terze parti ipwho.is (vedi Privacy Policy).",
+    "preferences_body": "Utilizzati per ricordare alcune tue preferenze di visualizzazione (es. tema chiaro/scuro), previo consenso.",
     "third_party_title": "Servizi di terze parti",
     "third_party_body": "Cloudflare Turnstile viene caricato sui form del sito per prevenire spam automatizzato ed è considerato tecnicamente necessario alla sicurezza del servizio; Cloudflare può impostare propri cookie tecnici secondo la sua informativa.",
     "manage_title": "Come gestire le tue preferenze",
