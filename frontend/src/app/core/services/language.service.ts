@@ -1,11 +1,10 @@
-import { DestroyRef, Injectable, effect, signal, inject, PLATFORM_ID, untracked } from '@angular/core';
+import { Injectable, signal, inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { DOCUMENT } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
 import { ThemeService, type LanguageAccent } from './theme.service';
-import { ConsentService } from './consent.service';
 import { translationUrl } from '../i18n/translate-loader-options';
 
 export type Lang = 'it' | 'en' | 'sq' | 'es' | 'pt' | 'fr' | 'de';
@@ -42,24 +41,6 @@ export const SUPPORTED_LANGS: { code: Lang; label: string; flag: string }[] = [
 
 export const STORAGE_KEY = 'gs-portfolio-lang';
 
-/** Country codes (ISO 3166-1 alpha-2) mapped to supported languages */
-export const COUNTRY_LANG_MAP: Record<string, Lang> = {
-  AL: 'sq', // Albania
-  XK: 'sq', // Kosovo
-  IT: 'it', // Italy
-  ES: 'es', // Spain
-  MX: 'es', // Mexico
-  AR: 'es', // Argentina
-  CO: 'es', // Colombia
-  PT: 'pt', // Portugal
-  BR: 'pt', // Brazil
-  FR: 'fr', // France
-  BE: 'fr', // Belgium
-  CH: 'fr', // Switzerland (default to French)
-  DE: 'de', // Germany
-  AT: 'de', // Austria
-};
-
 export const ALL_LANGS: Lang[] = ['it', 'en', 'sq', 'es', 'pt', 'fr', 'de'];
 
 export function resolveInitialLanguage(): Lang {
@@ -94,11 +75,7 @@ export class LanguageService {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly doc = inject(DOCUMENT);
   private readonly router = inject(Router);
-  private readonly destroyRef = inject(DestroyRef);
-  private readonly consent = inject(ConsentService);
 
-  /** Set true once a route was reached via an explicit /en/, /es/... prefix — blocks IP-geo from overriding it. */
-  private urlLangExplicit = false;
 
   readonly current = this._current.asReadonly();
   readonly supported = SUPPORTED_LANGS;
@@ -107,85 +84,11 @@ export class LanguageService {
     this.translate.addLangs(ALL_LANGS);
     if (isPlatformBrowser(this.platformId)) {
       this.doc.documentElement.lang = this._current();
-      // La ricerca per IP manda l'indirizzo del visitatore a un servizio terzo (ipwho.is): parte solo con il consenso
-      // alle «preferenze» e, se arriva dopo, appena l'utente lo dà. Senza consenso vale la lingua del browser.
-      effect(() => {
-        if (this.consent.preferencesAllowed()) untracked(() => this.detectLanguageFromIP(true));
-      });
     }
     this.applyLanguageAccent(this._current());
   }
 
-  /**
-   * On first visit (no stored preference, and only with the «preferences» consent), detect the user's country via a
-   * free IP-geolocation API and set the appropriate default language.
-   * Albania / Kosovo → sq | Italy → it | everything else → en
-   */
-  private detectLanguageFromIP(deferUntilIdle = false): void {
-    if (typeof localStorage === 'undefined') return;
-    // Respect an explicit user choice stored from a previous visit
-    if (localStorage.getItem(STORAGE_KEY)) return;
-    // Respect an explicit /en/, /es/... URL — never override deliberate navigation
-    if (this.urlLangExplicit) return;
-
-    if (deferUntilIdle) {
-      this.whenIdleAfterLoad(() => this.lookUpCountryLanguage());
-    } else {
-      this.lookUpCountryLanguage();
-    }
-  }
-
-  /**
-   * All'avvio la ricerca per IP non deve competere con il caricamento: apre una
-   * connessione verso un servizio esterno (DNS + TLS) mentre il browser sta
-   * ancora scaricando ed eseguendo il JavaScript dell'app. Parte quindi a
-   * `load` completato e a browser libero. Safari non ha requestIdleCallback:
-   * lì basta un breve timeout. Il ripristino manuale dell'utente (resetToAuto)
-   * non passa di qui e resta immediato.
-   */
-  private whenIdleAfterLoad(task: () => void): void {
-    const win = this.doc.defaultView;
-    if (!win) return;
-    // L'attività rimandata va annullata se il servizio viene distrutto prima:
-    // nei test (ambiente condiviso tra file) un servizio di un test precedente
-    // faceva partire la ricerca per IP durante il test successivo, con il suo
-    // fetch finto, e "il ripristino manuale" contava 2 chiamate invece di 1.
-    let cancel = () => win.removeEventListener('load', schedule);
-    const schedule = () => {
-      if (typeof win.requestIdleCallback === 'function') {
-        const id = win.requestIdleCallback(() => task(), { timeout: 3000 });
-        cancel = () => { if (typeof win.cancelIdleCallback === 'function') win.cancelIdleCallback(id); };
-      } else {
-        const id = setTimeout(task, 1000);
-        cancel = () => clearTimeout(id);
-      }
-    };
-    if (this.doc.readyState === 'complete') {
-      schedule();
-    } else {
-      win.addEventListener('load', schedule, { once: true });
-    }
-    this.destroyRef.onDestroy(() => cancel());
-  }
-
-  private lookUpCountryLanguage(): void {
-    // Rivalutate qui perché nel frattempo l'utente può aver scelto una lingua
-    // o essere arrivato su un URL con prefisso.
-    if (localStorage.getItem(STORAGE_KEY) || this.urlLangExplicit) return;
-
-    fetch('https://ipwho.is/?fields=country_code', { signal: AbortSignal.timeout(4000) })
-      .then(r => r.json())
-      .then((data: { country_code?: string }) => {
-        // Ignore if the user changed language while the request was in flight
-        if (localStorage.getItem(STORAGE_KEY)) return;
-        const cc = (data?.country_code ?? '').toUpperCase();
-        const lang: Lang = COUNTRY_LANG_MAP[cc] ?? 'en';
-        this.setLang(lang, false); // not persisted – user override takes priority
-      })
-      .catch(() => { /* silently fall back to the resolved initial language */ });
-  }
-
-  /** @param persist  false when called from IP detection so the user's future choice is not overridden */
+  /** @param persist  false for automatic choices (browser/URL), so the user's future choice is not overridden */
   setLang(lang: Lang, persist = true): void {
     if (this._current() === lang) return;
     this._current.set(lang);
@@ -203,7 +106,7 @@ export class LanguageService {
   /**
    * Explicit user override (e.g. a "force Albanian" action outside the
    * lang-prefixed router flow): always persists, so it also blocks any
-   * future IP-geo detection on this device. Named to match the
+   * automatic language choices on this device. Named to match the
    * force/reset pair callers expect; behaviourally identical to
    * `setLang(lang, true)`.
    */
@@ -229,26 +132,14 @@ export class LanguageService {
 
   /**
    * Clears the stored preference and re-derives the language from
-   * navigator locale, then re-runs IP-geo detection as if this were a
-   * first visit. Useful for a "use my detected language" settings action.
+   * navigator locale, as if this were a first visit.
+   * Useful for a "use my detected language" settings action.
    */
   resetLanguagePreference(): void {
     if (isPlatformBrowser(this.platformId)) {
       localStorage.removeItem(STORAGE_KEY);
     }
     this.setLang(resolveInitialLanguage(), false);
-    this.detectLanguageFromIP();
-  }
-
-  /**
-   * Dev/QA helper: applies the language for a given ISO country code
-   * without waiting on (or needing) the real IP lookup. Mirrors the
-   * `COUNTRY_LANG_MAP` resolution used by `detectLanguageFromIP`. Does not
-   * persist, matching that method's semantics.
-   */
-  simulateCountry(countryCode: string): void {
-    const lang: Lang = COUNTRY_LANG_MAP[countryCode.toUpperCase()] ?? 'en';
-    this.setLang(lang, false);
   }
 
   /**
@@ -260,14 +151,9 @@ export class LanguageService {
    * returning visitor's stored preference differs (see
    * maybeRedirectToStoredPreference, which handles that case by navigating
    * instead of silently reskinning the page).
-   *
-   * @param explicit  true when the URL actually carried a /en/, /es/...
-   *   segment (as opposed to `lang` being the unprefixed 'it' default) —
-   *   used to stop the first-visit IP-geo detection from overriding a
-   *   deliberate language-prefixed link/bookmark.
+   * @param explicit  true when the URL actually carried a /en/, /es/... segment (as opposed to the unprefixed Italian default).
    */
   setLangFromUrl(lang: Lang, explicit: boolean): Observable<Lang> {
-    this.urlLangExplicit = explicit;
     if (this._current() !== lang) {
       this._current.set(lang);
       this.applyLanguageAccent(lang);
