@@ -71,7 +71,6 @@ export const appConfig: ApplicationConfig = {
     }),
     provideTranslateService({
       lang: initialLanguage,
-      fallbackLang: 'it',
       loader: provideTranslateHttpLoader(TRANSLATE_LOADER_OPTIONS),
     }),
   ],
