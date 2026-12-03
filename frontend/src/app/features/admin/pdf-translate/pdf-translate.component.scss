@@ -942,5 +942,5 @@ $error-clr:     #f87171;
   .lang-btn .lang-name { display: none; }
   .lang-btn { padding: 8px 10px; }
   .result-section { padding: 0 12px 48px; }
-  .features-grid { grid-template-columns: 1fr 1fr; }
+  .features-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); .feature-card { overflow-wrap: anywhere; padding: 18px 14px; } }
 }

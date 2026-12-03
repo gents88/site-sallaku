@@ -165,4 +165,14 @@ describe('TestimonialsComponent — verifica e LinkedIn', () => {
       expect(hint).not.toBeNull();
     });
   });
+
+  it('mostra subito le briciole e resta in «caricamento» se l\'API non risponde (niente layout shift)', () => {
+    const fixture = TestBed.createComponent(TestimonialsComponent);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    // La richiesta non è stata ancora risolta: le briciole ci sono già e c'è il segnaposto di caricamento.
+    expect(el.querySelector('.breadcrumb')).not.toBeNull();
+    expect(el.querySelector('.loading-state')).not.toBeNull();
+    expect(el.querySelector('.empty-state')).toBeNull();
+  });
 });

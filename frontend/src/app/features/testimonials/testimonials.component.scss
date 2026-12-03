@@ -257,3 +257,7 @@ textarea.field-input { resize: vertical; min-height: 120px; line-height: 1.65; }
   .testimonials-hero { padding: 100px 0 40px; }
   .testimonials-form { padding: 1.5rem; }
 }
+
+/* Riserva lo spazio della lista mentre le testimonianze si caricano: senza, il modulo qui sotto scivolava giù
+   (layout shift) quando arrivava la risposta dell'API. */
+.testimonials-wall-section > .container { min-height: 360px; }
