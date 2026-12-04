@@ -9,6 +9,10 @@ updates:
       nestjs:
         patterns:
           - "@nestjs/*"
+    ignore:
+      # I tipi di Node devono seguire il Node usato davvero (Dockerfile: node:24): niente salti di versione maggiore.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "npm"
     directory: "/frontend"
@@ -19,6 +23,11 @@ updates:
       angular:
         patterns:
           - "@angular/*"
+    ignore:
+      # Un salto di versione maggiore di Angular si fa a mano con `ng update` (migrazioni incluse): fatto a metà da
+      # Dependabot lascia pacchetti in versioni diverse e `npm install` fallisce (ERESOLVE). Minori e patch restano.
+      - dependency-name: "@angular/*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
