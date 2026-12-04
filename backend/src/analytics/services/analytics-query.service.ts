@@ -47,7 +47,8 @@ export class AnalyticsQueryService {
     return this.cache.getOrSet(`analytics:visit-summary:${days}`, async () => {
       const [totalViews, uniqueVisitors, viewsByDay] = await Promise.all([
         this.pageViewModel.countDocuments().exec(),
-        this.pageViewModel.distinct('visitorId').then(ids => ids.length),
+        // Le visite anonime (senza consenso) non hanno id: contano nelle visite, non nei visitatori unici.
+        this.pageViewModel.distinct('visitorId', { visitorId: { $ne: '' } }).then(ids => ids.length),
         this.countViewsByDay(days),
       ]);
       return { totalViews, uniqueVisitors, viewsByDay };
@@ -61,7 +62,7 @@ export class AnalyticsQueryService {
 
     const [todayPageViews, uniqueVisitorIds, todayBlogViews] = await Promise.all([
       this.pageViewModel.countDocuments({ createdAt: { $gte: start } }).exec(),
-      this.pageViewModel.distinct('visitorId', { createdAt: { $gte: start } }).exec(),
+      this.pageViewModel.distinct('visitorId', { createdAt: { $gte: start }, visitorId: { $ne: '' } }).exec(),
       this.pageViewModel.countDocuments({ createdAt: { $gte: start }, path: { $regex: '^/blog', $options: 'i' } }).exec(),
     ]);
 
@@ -109,7 +110,7 @@ export class AnalyticsQueryService {
           { $limit: 10 },
         ])
         .exec(),
-      this.pageViewModel.distinct('visitorId', todayMatch).exec(),
+      this.pageViewModel.distinct('visitorId', { ...todayMatch, visitorId: { $ne: '' } }).exec(),
     ]);
 
     // Visitors seen today that already had page views before today
@@ -429,7 +430,7 @@ export class AnalyticsQueryService {
       const visitorRows = articlePaths.length
         ? await this.pageViewModel
             .aggregate<{ _id: string; visitors: number }>([
-              { $match: { createdAt: { $gte: since } } },
+              { $match: { createdAt: { $gte: since }, visitorId: { $ne: '' } } },
               { $addFields: { normalizedPath: { $arrayElemAt: [{ $split: ['$path', '?'] }, 0] } } },
               { $match: { normalizedPath: { $in: articlePaths } } },
               { $group: { _id: { path: '$normalizedPath', visitorId: '$visitorId' } } },
@@ -506,8 +507,11 @@ export class AnalyticsQueryService {
           $group: {
             _id: '$_id.path',
             views: { $sum: '$views' },
-            uniqueVisitors: { $sum: 1 },
-            repeatVisitors: { $sum: { $cond: [{ $gt: ['$views', 1] }, 1, 0] } },
+            // Il gruppo con visitorId vuoto raccoglie le visite anonime: sono visite, non un visitatore.
+            uniqueVisitors: { $sum: { $cond: [{ $eq: ['$_id.visitorId', ''] }, 0, 1] } },
+            repeatVisitors: {
+              $sum: { $cond: [{ $and: [{ $ne: ['$_id.visitorId', ''] }, { $gt: ['$views', 1] }] }, 1, 0] },
+            },
             totalDurationMs: { $sum: '$totalDurationMs' },
             timedViews: { $sum: '$timedViews' },
           },

@@ -120,6 +120,12 @@ export function resolveGeo(ip: string): { country: string; city: string; region:
   }
 }
 
+/** Robot, anteprime e strumenti di misura: non sono visitatori. */
+export function isBotUserAgent(ua: string): boolean {
+  if (!ua) return true;
+  return /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|prerender|preview|facebookexternalhit|curl\/|wget|python-requests|monitor|uptime|axios|node-fetch|go-http-client|java\//i.test(ua);
+}
+
 export function parseUserAgent(ua: string): { deviceType: string; browser: string; os: string } {
   if (!ua) return { deviceType: 'Desktop', browser: 'Unknown', os: 'Unknown' };
 

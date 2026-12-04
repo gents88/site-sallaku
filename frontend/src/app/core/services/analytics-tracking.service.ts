@@ -21,6 +21,11 @@ interface PageViewPayload {
   utmCampaign?: string;
 }
 
+/** Visita anonima, senza consenso: nessun identificativo (vedi trackAnonymousView). */
+type AnonymousPageViewPayload = Pick<PageViewPayload, 'path' | 'referrer' | 'language' | 'navigationType' | 'utmSource' | 'utmMedium' | 'utmCampaign'> & {
+  anonymous: true;
+};
+
 interface ClickEventPayload {
   visitorId: string;
   eventType: string;
@@ -47,8 +52,10 @@ const SESSION_ID_KEY = 'gs-session-id';
  * Single owner of backend analytics: page views (with dwell time, UTM and
  * session correlation) and click events.
  *
- * Nothing here — not even the visitorId localStorage write — happens until
- * ConsentService.analyticsAllowed() is true. An `effect()` re-evaluates on
+ * The full tracking (visitorId in localStorage, session, dwell time) happens only once
+ * ConsentService.analyticsAllowed() is true. Without consent only an anonymous page
+ * count is sent (see trackAnonymousView): no identifiers, nothing stored on the device.
+ * An `effect()` re-evaluates on
  * every consent change: accepting mid-session starts tracking from the
  * current page, revoking drops any in-flight dwell-time window without
  * sending a final beacon for time accumulated before consent was withdrawn.
@@ -140,7 +147,7 @@ export class AnalyticsTrackingService {
   // ── Page-view pipeline ─────────────────────────────────────────────────
 
   private trackNavigation(url: string): void {
-    if (!this.canTrack() || url === this.lastTrackedUrl) return;
+    if (!isPlatformBrowser(this.platformId) || this.auth.isAdmin() || url === this.lastTrackedUrl) return;
 
     // Close the previous page's dwell-time window before opening a new one
     this.flushActiveView(false, true);
@@ -149,6 +156,12 @@ export class AnalyticsTrackingService {
     // The admin area itself is never tracked, even for a non-admin peeking at it
     const path = url.split('?')[0];
     if (path.startsWith('/dashboard')) return;
+
+    // Senza consenso agli analytics: solo un conteggio anonimo della pagina (vedi trackAnonymousView).
+    if (!this.consent.analyticsAllowed()) {
+      this.trackAnonymousView(url, path);
+      return;
+    }
 
     const { visitorId, sessionId } = this.ensureIds();
     const viewId = this.uuid();
@@ -168,6 +181,32 @@ export class AnalyticsTrackingService {
 
     this.activeView = { viewId, accumulatedMs: 0, segmentStartedAt: Date.now() };
     this.entryTracked = true;
+
+    this.http
+      .post(`${environment.apiUrl}/analytics/page-view`, payload)
+      .subscribe({ error: () => {} });
+  }
+
+  /**
+   * Conteggio di chi NON ha accettato gli analytics. Nessun cookie, nessun localStorage, nessun identificativo
+   * (visitorId, sessionId, viewId) e nessun tempo di permanenza: il server riceve solo pagina, provenienza,
+   * lingua e parametri UTM, ricava dispositivo e paese dalla richiesta e non salva né IP né user-agent
+   * (AnalyticsTrackingService.trackAnonymousPageView, backend). Serve a non perdere nei numeri chi rifiuta i
+   * cookie; non permette di riconoscere nessuno.
+   */
+  private trackAnonymousView(url: string, path: string): void {
+    const isFirstView = !this.entryTracked;
+    this.entryTracked = true;
+    this.activeView = null;
+
+    const payload: AnonymousPageViewPayload = {
+      anonymous: true,
+      path,
+      referrer: isFirstView ? (this.document.referrer || '') : '',
+      language: this.document.documentElement.lang || navigator.language || '',
+      navigationType: isFirstView ? 'entry' : 'internal',
+      ...this.extractUtmParams(url),
+    };
 
     this.http
       .post(`${environment.apiUrl}/analytics/page-view`, payload)
