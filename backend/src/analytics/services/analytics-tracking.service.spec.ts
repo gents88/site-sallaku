@@ -51,6 +51,56 @@ describe('AnalyticsTrackingService', () => {
       expect(mockCache.invalidatePrefix).toHaveBeenCalledWith('analytics:');
     });
 
+    describe('visita anonima (senza consenso agli analytics)', () => {
+      const browserReq = (ua = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1') =>
+        ({ headers: { 'user-agent': ua, 'x-forwarded-for': '203.0.113.77' }, socket: { remoteAddress: '203.0.113.77' } } as any);
+
+      it('conta la pagina ma non salva id, IP né user-agent', async () => {
+        const result = await service.trackPageView(
+          { anonymous: true, path: '/blog/post?x=1', referrer: 'https://www.google.com/search?q=nome+cognome', language: 'it' } as any,
+          browserReq(),
+        );
+
+        expect(result).toEqual({ success: true });
+        const created = mockPageViewModel.create.mock.calls[0][0];
+        expect(created).toMatchObject({
+          anonymous: true,
+          visitorId: '',
+          sessionId: '',
+          viewId: '',
+          userAgent: '',
+          ip: '',
+          city: '',
+          region: '',
+          path: '/blog/post',
+          deviceType: 'Mobile',
+        });
+        // Della provenienza resta solo indirizzo e percorso: la query può contenere dati personali.
+        expect(created.referrer).toBe('https://www.google.com/search');
+        expect(JSON.stringify(created)).not.toContain('203.0.113');
+        expect(mockAnalyticsStatsModel.findOneAndUpdate).toHaveBeenCalledTimes(1);
+      });
+
+      it.each([
+        'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+        'Mozilla/5.0 HeadlessChrome/120.0 Safari/537.36',
+        'Lighthouse',
+        '',
+      ])('non conta robot e strumenti di misura (%s)', async (ua) => {
+        const result = await service.trackPageView({ anonymous: true, path: '/' } as any, browserReq(ua));
+
+        expect(result).toEqual({ success: true });
+        expect(mockPageViewModel.create).not.toHaveBeenCalled();
+        expect(mockAnalyticsStatsModel.findOneAndUpdate).not.toHaveBeenCalled();
+      });
+
+      it('una provenienza non valida diventa vuota', async () => {
+        await service.trackPageView({ anonymous: true, path: '/', referrer: 'non-un-indirizzo' } as any, browserReq());
+
+        expect(mockPageViewModel.create.mock.calls[0][0].referrer).toBe('');
+      });
+    });
+
     it('strips the query string from the tracked path', async () => {
       await service.trackPageView({ path: '/blog/post?utm_source=x', visitorId: 'v1' } as any);
 

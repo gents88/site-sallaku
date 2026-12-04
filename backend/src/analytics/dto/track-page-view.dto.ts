@@ -1,9 +1,18 @@
-import { IsIn, IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import { IsBoolean, IsIn, IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength, ValidateIf } from 'class-validator';
 
 export class TrackPageViewDto {
+  /**
+   * true = conteggio anonimo di chi non ha dato il consenso agli analytics: nessun identificativo (visitorId,
+   * sessionId, viewId), user-agent e IP non vengono salvati. Solo pagina, provenienza, lingua, dispositivo e paese.
+   */
+  @IsOptional()
+  @IsBoolean()
+  anonymous?: boolean;
+
+  @ValidateIf((o: TrackPageViewDto) => !o.anonymous)
   @IsUUID(4, { message: 'visitorId must be a valid UUID v4' })
   @IsNotEmpty()
-  visitorId: string;
+  visitorId?: string;
 
   @IsString()
   @IsNotEmpty()

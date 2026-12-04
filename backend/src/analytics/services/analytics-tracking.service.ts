@@ -14,6 +14,7 @@ import {
   anonymizeIp,
   resolveGeo,
   parseUserAgent,
+  isBotUserAgent,
   normalizePath,
   resolveTrafficSource,
   sanitizeKey,
@@ -40,6 +41,7 @@ export class AnalyticsTrackingService {
   ) {}
 
   async trackPageView(dto: TrackPageViewDto, req?: Request): Promise<{ success: boolean }> {
+    if (dto.anonymous) return this.trackAnonymousPageView(dto, req);
     const rawIp = extractRawIp(req);
     const anonymizedIp = anonymizeIp(rawIp);
     const userAgent = (req?.headers['user-agent'] as string) ?? dto.userAgent ?? '';
@@ -74,6 +76,49 @@ export class AnalyticsTrackingService {
     await this.incrementStats(country, deviceType);
 
     // Bust summary caches so the next dashboard load sees fresh counts
+    this.cache.invalidatePrefix('analytics:');
+    return { success: true };
+  }
+
+  /**
+   * Conteggio senza consenso: nessun cookie né identificativo sul dispositivo e nessun dato personale salvato.
+   * L'IP serve solo in memoria per ricavare il paese e non viene scritto; l'user-agent è ridotto a dispositivo,
+   * browser e sistema; la provenienza è tenuta senza parametri. Robot e anteprime non vengono contati.
+   */
+  private async trackAnonymousPageView(dto: TrackPageViewDto, req?: Request): Promise<{ success: boolean }> {
+    const userAgent = (req?.headers['user-agent'] as string) ?? '';
+    if (isBotUserAgent(userAgent)) return { success: true };
+
+    const { country } = resolveGeo(extractRawIp(req));
+    const { deviceType, browser, os } = parseUserAgent(userAgent);
+    const navigationType = dto.navigationType === 'internal' ? 'internal' : 'entry';
+    const referrer = stripReferrer(dto.referrer ?? '');
+    const trafficSource = resolveTrafficSource(navigationType, referrer, dto.utmSource);
+
+    await this.pageViewModel.create({
+      visitorId: '',
+      anonymous: true,
+      path: normalizePath(dto.path),
+      referrer,
+      language: dto.language ?? '',
+      userAgent: '',
+      ip: '',
+      country,
+      city: '',
+      region: '',
+      deviceType,
+      browser,
+      os,
+      trafficSource,
+      viewId: '',
+      sessionId: '',
+      navigationType,
+      utmSource: dto.utmSource ?? '',
+      utmMedium: dto.utmMedium ?? '',
+      utmCampaign: dto.utmCampaign ?? '',
+    });
+
+    await this.incrementStats(country, deviceType);
     this.cache.invalidatePrefix('analytics:');
     return { success: true };
   }
@@ -130,5 +175,16 @@ export class AnalyticsTrackingService {
     } catch (err) {
       this.logger.error('[AnalyticsStats] Failed to increment stats', err as any);
     }
+  }
+}
+
+/** Della pagina di provenienza si tiene solo indirizzo e percorso: la query può contenere dati personali. */
+function stripReferrer(referrer: string): string {
+  if (!referrer) return '';
+  try {
+    const u = new URL(referrer);
+    return `${u.origin}${u.pathname}`.slice(0, 300);
+  } catch {
+    return '';
   }
 }

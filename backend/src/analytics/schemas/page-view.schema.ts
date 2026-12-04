@@ -5,8 +5,13 @@ export type PageViewDocument = PageView & Document;
 
 @Schema({ timestamps: true, collection: 'page_views' })
 export class PageView {
-  @Prop({ required: true, index: true })
+  /** Vuoto nelle visite anonime (chi non ha accettato gli analytics): non è un visitatore riconoscibile. */
+  @Prop({ default: '', index: true })
   visitorId: string;
+
+  /** true = visita contata senza consenso, in forma anonima: nessun id, nessun IP, nessun user-agent salvati. */
+  @Prop({ default: false, index: true })
+  anonymous: boolean;
 
   @Prop({ required: true, trim: true })
   path: string;
